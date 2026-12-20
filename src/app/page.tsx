@@ -1,9 +1,17 @@
+import { Container } from "@/components/common/Container";
+import { Heading } from "@/components/common/Heading";
+
 export default function Home() {
     return (
-        <main className="mx-auto mt-5 w-full max-w-3xl px-4 md:px-6 lg:px-0">
-            <h1 className="font-serif text-3xl font-bold italic">
-                Advaith R Pai
-            </h1>
+        <main>
+            <Container className="mt-5 px-4 md:px-6 lg:px-0">
+                <Heading
+                    as="h1"
+                    className="mt-0 text-3xl font-bold sm:text-3xl"
+                >
+                    Advaith R Pai
+                </Heading>
+            </Container>
         </main>
     );
 }

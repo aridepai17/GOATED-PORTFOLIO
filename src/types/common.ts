@@ -1,0 +1,8 @@
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+
+export type ContainerProps = ComponentPropsWithoutRef<"div">;
+
+export type HeadingProps = ComponentPropsWithoutRef<"h1"> & {
+    as: "h1" | "h2" | "h3" | "h4";
+    Icon?: ReactNode;
+};
