@@ -1,22 +1,260 @@
 "use client";
 
-import { Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
+import Image from "next/image";
+
+import { Volume2, VolumeX, Zap } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+
+import { Reveal } from "@/components/common/Reveal";
+import { caveat } from "@/config/font";
+import { heroConfig } from "@/config/hero";
 import { useSound } from "@/context/SoundContext";
 
-export function SoundButton() {
+import { AvailableBadge } from "./AvailableBadge";
+
+const media = {
+    banner: "/assets/ronaldogif.gif",
+    primary: "/assets/portrait.png",
+    alternate: "/assets/alternate.jpg",
+    alternateAlt: "Alternate avatar",
+    contactLabel: "Contact Me",
+};
+
+const animatedBanner = /\.gif$/i.test(media.banner);
+
+const control =
+    "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-neutral-600 shadow-md ring ring-neutral-700 hover:text-black motion-safe:transition motion-safe:hover:scale-110 disabled:cursor-default disabled:opacity-60 sm:size-8 dark:bg-black dark:text-neutral-300 dark:hover:text-white";
+
+function SoundButton() {
     const { soundEnabled, setSoundEnabled } = useSound();
     const Icon = soundEnabled ? Volume2 : VolumeX;
-
     return (
         <button
             type="button"
             aria-label="Interface sounds"
             aria-pressed={soundEnabled}
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-neutral-600 shadow-md ring ring-neutral-700 hover:text-black motion-safe:transition motion-safe:hover:scale-110 sm:size-8 dark:bg-black dark:text-neutral-300 dark:hover:text-white"
+            className={control}
         >
             <Icon aria-hidden="true" className="size-4" />
         </button>
+    );
+}
+
+export function HeroAvatar() {
+    const { name, email } = heroConfig;
+    const { playSound } = useSound();
+    const reduced = useReducedMotion();
+    const [alternate, setAlternate] = useState(false);
+    const [ready, setReady] = useState(false);
+    const [glitch, setGlitch] = useState(false);
+    const [bannerFailed, setBannerFailed] = useState(false);
+    const [primaryFailed, setPrimaryFailed] = useState(false);
+    const timers = useRef<number[]>([]);
+    const initials = name
+        .split(/[\s_]+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word[0])
+        .join("")
+        .toUpperCase();
+    const primary = primaryFailed ? "" : media.primary;
+    const selected = alternate && ready;
+    const current = selected ? media.alternate : primary;
+
+    useEffect(() => {
+        const ids = timers.current;
+        return () => ids.forEach((id) => window.clearTimeout(id));
+    }, []);
+
+    function swap() {
+        if (!ready || timers.current.length) return;
+        playSound("glitch");
+        if (reduced) {
+            setAlternate((value) => !value);
+            return;
+        }
+
+        setGlitch(true);
+        timers.current.push(
+            window.setTimeout(() => setAlternate((value) => !value), 120),
+            window.setTimeout(() => {
+                setGlitch(false);
+                timers.current.length = 0;
+            }, 350)
+        );
+    }
+
+    return (
+        <div className="relative z-10">
+            <Reveal>
+                <div className="relative h-42 overflow-hidden rounded-2xl bg-linear-to-br from-neutral-200 to-neutral-400 shadow-xl sm:h-72 md:h-80 dark:from-neutral-700 dark:to-neutral-900">
+                    {media.banner && !bannerFailed && (
+                        <Image
+                            src={media.banner}
+                            alt=""
+                            fill
+                            unoptimized
+                            className={
+                                animatedBanner
+                                    ? "object-cover motion-reduce:hidden"
+                                    : "object-cover"
+                            }
+                            onError={() => setBannerFailed(true)}
+                        />
+                    )}
+                </div>
+            </Reveal>
+
+            <div className="relative z-10 -mt-13 flex items-center justify-center gap-3 md:absolute md:-bottom-15 md:left-10 md:mt-0 md:items-end md:gap-4">
+                <div className="md:order-0 md:mr-1">
+                    <Reveal delay={0.2}>
+                        <div className="relative size-32 overflow-hidden rounded-full bg-neutral-100 shadow-xl ring-4 ring-white sm:size-35 sm:ring-5 dark:bg-neutral-900 dark:ring-black">
+                            {!primary && !selected && (
+                                <span
+                                    role="img"
+                                    aria-label={name}
+                                    className="grid size-full place-items-center text-3xl font-bold"
+                                >
+                                    {initials}
+                                </span>
+                            )}
+                            {primary && (
+                                <Image
+                                    src={primary}
+                                    fill
+                                    sizes="140px"
+                                    alt={name}
+                                    aria-hidden={selected}
+                                    className={
+                                        selected
+                                            ? "object-cover opacity-0"
+                                            : "object-cover"
+                                    }
+                                    onError={() => setPrimaryFailed(true)}
+                                />
+                            )}
+                            {media.alternate && (
+                                <Image
+                                    src={media.alternate}
+                                    fill
+                                    sizes="140px"
+                                    alt={media.alternateAlt || name}
+                                    aria-hidden={!selected}
+                                    className={
+                                        selected
+                                            ? "object-cover"
+                                            : "object-cover opacity-0"
+                                    }
+                                    onLoad={() => setReady(true)}
+                                    onError={() => setReady(false)}
+                                />
+                            )}
+                            {glitch &&
+                                !reduced &&
+                                current &&
+                                [-1, 1].map((side) => (
+                                    <motion.div
+                                        aria-hidden="true"
+                                        key={side}
+                                        className="pointer-events-none absolute inset-0 mix-blend-screen"
+                                        animate={{
+                                            x: [
+                                                6 * side,
+                                                -6 * side,
+                                                3 * side,
+                                                0,
+                                            ],
+                                            opacity: [0, 0.8, 0.5, 0],
+                                        }}
+                                        transition={{ duration: 0.3 }}
+                                    >
+                                        <Image
+                                            src={current}
+                                            fill
+                                            sizes="140px"
+                                            alt=""
+                                            className="object-cover"
+                                        />
+                                    </motion.div>
+                                ))}
+                            {glitch && !reduced && (
+                                <motion.div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 rounded-full border-2 border-white"
+                                    animate={{ opacity: [0, 1, 0] }}
+                                    transition={{ duration: 0.3 }}
+                                />
+                            )}
+                        </div>
+                    </Reveal>
+                </div>
+                <div className="order-first md:order-1 md:mb-4">
+                    <button
+                        type="button"
+                        className={control}
+                        aria-label="Alternate avatar"
+                        aria-pressed={selected}
+                        disabled={!ready}
+                        aria-disabled={!ready || glitch}
+                        onClick={swap}
+                    >
+                        <Zap
+                            aria-hidden="true"
+                            className="size-4"
+                            fill={selected ? "currentColor" : "none"}
+                        />
+                    </button>
+                </div>
+                <div className="md:order-2 md:mb-4">
+                    <SoundButton />
+                </div>
+            </div>
+            <div className="md:absolute md:inset-x-0 md:top-full">
+                <AvailableBadge />
+            </div>
+            {email && media.contactLabel && (
+                <div className="absolute -bottom-5 -left-28 hidden w-28 -rotate-12 lg:block">
+                    <motion.a
+                        href={`mailto:${email}`}
+                        className={`${caveat.className} text-muted-foreground hover:text-foreground block text-2xl wrap-anywhere`}
+                        whileHover={
+                            reduced ? undefined : { rotate: [0, -5, 10, 5, 0] }
+                        }
+                        transition={{ duration: 0.3 }}
+                    >
+                        {media.contactLabel}
+                    </motion.a>
+                    <svg
+                        aria-hidden="true"
+                        viewBox="0 0 80 80"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="ml-8 size-20 rotate-12 text-neutral-400 dark:text-neutral-500"
+                    >
+                        {/* Hand-drawn looping arrow */}
+                        <path
+                            strokeWidth="1.85"
+                            d="
+                                M70 68
+                                C51 70 31 61 34 45
+                                C37 29 59 29 55 42
+                                C51 55 11 55 18 12
+                            "
+                        />
+
+                        {/* Arrowhead */}
+                        <path
+                            strokeWidth="2"
+                            d="M8 22 Q14 17 18 11 Q20 17 26 24"
+                        />
+                    </svg>
+                </div>
+            )}
+        </div>
     );
 }
