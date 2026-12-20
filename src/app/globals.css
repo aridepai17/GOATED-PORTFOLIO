@@ -89,7 +89,6 @@
     from {
         clip-path: circle(0% at 50% 100%);
     }
-
     to {
         clip-path: circle(150% at 50% 100%);
     }
@@ -105,4 +104,16 @@ html.theme-transition::view-transition-new(root) {
     html.theme-transition::view-transition-new(root) {
         animation: reveal-theme 1s ease-out both;
     }
+}
+
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+[data-reveal]:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
 }
