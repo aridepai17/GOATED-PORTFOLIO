@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { type KeyboardEvent, useSyncExternalStore } from "react";
 
 import { Moon, Sun } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -8,30 +8,6 @@ import { useTheme } from "next-themes";
 import { flushSync } from "react-dom";
 
 const subscribe = () => () => {};
-
-function isShortcut(event: KeyboardEvent) {
-    const target = event.target;
-
-    if (target instanceof HTMLElement) {
-        if (
-            target.isContentEditable ||
-            target.closest('input, textarea, select, [role="textbox"]')
-        ) {
-            return false;
-        }
-    }
-
-    return (
-        event.key.toLowerCase() === "d" &&
-        !event.defaultPrevented &&
-        !event.repeat &&
-        !event.isComposing &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !event.shiftKey
-    );
-}
 
 export function ThemeToggleButton() {
     const mounted = useSyncExternalStore(
@@ -47,17 +23,22 @@ export function ThemeToggleButton() {
     const next = dark ? "light" : "dark";
     const Icon = dark ? Sun : Moon;
 
-    useEffect(() => {
-        function onKeyDown(event: KeyboardEvent) {
-            if (isShortcut(event)) {
-                setTheme(next);
-            }
+    function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+        if (
+            event.key.toLowerCase() !== "d" ||
+            event.defaultPrevented ||
+            event.repeat ||
+            event.nativeEvent.isComposing ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.shiftKey
+        ) {
+            return;
         }
 
-        window.addEventListener("keydown", onKeyDown);
-
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [next, setTheme]);
+        setTheme(next);
+    }
 
     function toggle() {
         const root = document.documentElement;
@@ -93,6 +74,7 @@ export function ThemeToggleButton() {
             aria-keyshortcuts="D"
             disabled={!mounted}
             onClick={toggle}
+            onKeyDown={handleKeyDown}
             className="group flex size-full cursor-pointer items-center justify-center rounded-2xl"
         >
             {mounted && (
