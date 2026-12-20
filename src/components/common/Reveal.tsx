@@ -22,7 +22,7 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
         <motion.div
             data-reveal=""
             className={cn("w-full", className)}
-            initial={reduceMotion ? false : hidden}
+            initial={hidden}
             whileInView={visible}
             viewport={{ amount: 0.1, once: true }}
             transition={
