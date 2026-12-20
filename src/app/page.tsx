@@ -1,6 +1,9 @@
 import { Container } from "@/components/common/Container";
 import { Heading } from "@/components/common/Heading";
 import { Reveal } from "@/components/common/Reveal";
+import { siteConfig } from "@/config/meta";
+
+export const metadata = { title: siteConfig.name };
 
 export default function Home() {
     return (
@@ -11,7 +14,7 @@ export default function Home() {
                         as="h1"
                         className="mt-0 text-3xl font-bold sm:text-3xl"
                     >
-                        Advaith R Pai
+                        {siteConfig.name}
                     </Heading>
                 </Reveal>
             </Container>
