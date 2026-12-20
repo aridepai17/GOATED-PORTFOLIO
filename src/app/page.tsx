@@ -1,6 +1,7 @@
 import { Container } from "@/components/common/Container";
 import { Heading } from "@/components/common/Heading";
 import { Reveal } from "@/components/common/Reveal";
+import { SoundButton } from "@/components/home/HeroAvatar";
 import { siteConfig } from "@/config/meta";
 
 export const metadata = { title: siteConfig.name };
@@ -17,6 +18,10 @@ export default function Home() {
                         {siteConfig.name}
                     </Heading>
                 </Reveal>
+
+                <div className="mt-4">
+                    <SoundButton />
+                </div>
             </Container>
         </main>
     );
