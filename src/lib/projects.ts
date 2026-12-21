@@ -1,5 +1,5 @@
 import matter from "gray-matter";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import "server-only";
 
@@ -13,73 +13,128 @@ import type {
 export type { ProjectDetails, ProjectPageData } from "@/types/projects";
 
 const directory = path.join(process.cwd(), "src/data/projects");
+
 const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const validImagePath =
+    /^\/projects\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.[a-zA-Z0-9]+$/;
+
+async function validateProjectImage(image: string): Promise<void> {
+    const imagePath = path.join(process.cwd(), "public", image);
+
+    const imageStats = await stat(imagePath).catch(
+        (error: NodeJS.ErrnoException) => {
+            if (error.code === "ENOENT" || error.code === "ENOTDIR") {
+                return null;
+            }
+
+            throw error;
+        }
+    );
+
+    if (!imageStats?.isFile()) {
+        throw new Error(`Project image is missing or not a file: ${image}`);
+    }
+}
+
 function parse(source: string, slug: string): ProjectPageData | null {
-    if (!/^---\r?\n/.test(source))
+    if (!/^---\r?\n/.test(source)) {
         throw new Error("Start with a YAML frontmatter block");
+    }
+
     const { data, content } = matter(source);
+
     function field(key: string): string {
         const value = data[key];
-        if (typeof value !== "string" || !value.trim())
+
+        if (typeof value !== "string" || !value.trim()) {
             throw new Error(`${key} must be a nonempty string`);
+        }
+
         return value.trim();
     }
-    const title = field("title");
-    if (data.isPublished === false) return null;
-    if (data.isPublished !== true)
-        throw new Error("isPublished must be true or false");
 
-    function link(key: string) {
-        if (data[key] === undefined || data[key] === "") return;
+    function link(key: string): string | undefined {
+        if (data[key] === undefined || data[key] === "") {
+            return undefined;
+        }
 
         const value = field(key);
+        const message = `${key} needs an HTTPS URL without embedded credentials`;
 
         let url: URL;
 
         try {
             url = new URL(value);
         } catch {
-            throw new Error(`${key} needs a public HTTPS URL`);
+            throw new Error(message);
         }
 
         if (url.protocol !== "https:" || url.username || url.password) {
-            throw new Error(`${key} needs a public HTTPS URL`);
+            throw new Error(message);
         }
 
         return value;
     }
 
+    const title = field("title");
+
+    if (data.isPublished === false) {
+        return null;
+    }
+
+    if (data.isPublished !== true) {
+        throw new Error("isPublished must be true or false");
+    }
+
     const date = field("date");
     const timestamp = Date.parse(date);
+
     if (
         !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
         !Number.isFinite(timestamp) ||
         new Date(timestamp).toISOString().slice(0, 10) !== date
-    )
+    ) {
         throw new Error('date needs a valid quoted "YYYY-MM-DD"');
+    }
+
     const status = field("status");
-    if (status !== "Building" && status !== "Working")
+
+    if (status !== "Building" && status !== "Working") {
         throw new Error("status must be Building or Working");
+    }
+
     const image = field("image");
-    if (
-        !/^\/projects\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.[a-zA-Z0-9]+$/.test(
-            image
-        )
-    )
+
+    if (!validImagePath.test(image)) {
         throw new Error("image needs a local /projects/filename.ext path");
-    if (!Array.isArray(data.stack) || !data.stack.length)
+    }
+
+    if (!Array.isArray(data.stack) || !data.stack.length) {
         throw new Error("stack needs at least one technology");
+    }
+
     const stack = data.stack.map((item: unknown) => {
-        if (typeof item !== "string" || !item.trim())
+        if (typeof item !== "string" || !item.trim()) {
             throw new Error("stack entries must be nonempty strings");
+        }
+
         return item.trim();
     });
-    if (new Set(stack.map((item) => item.toLowerCase())).size !== stack.length)
+
+    if (
+        new Set(stack.map((item) => item.toLowerCase())).size !== stack.length
+    ) {
         throw new Error("duplicate technology in stack");
+    }
+
     const github = link("github");
     const live = link("live");
-    if (!content.trim()) throw new Error("Add an MDX body before publishing");
+
+    if (!content.trim()) {
+        throw new Error("Add an MDX body before publishing");
+    }
+
     return {
         content: content.trim(),
         project: {
@@ -102,35 +157,55 @@ function parse(source: string, slug: string): ProjectPageData | null {
     };
 }
 
-async function published() {
+async function published(): Promise<ProjectPageData[]> {
     const entries = await readdir(directory, { withFileTypes: true });
+
     const pages: ProjectPageData[] = [];
     const names = new Map<string, string>();
+
     for (const entry of entries) {
         const file = entry.name;
-        if (!entry.isFile() || !file.endsWith(".mdx")) continue;
+
+        if (!entry.isFile() || !file.endsWith(".mdx")) {
+            continue;
+        }
+
         const slug = file.slice(0, -4);
+
         try {
-            if (!validSlug.test(slug))
+            if (!validSlug.test(slug)) {
                 throw new Error("use lowercase kebab-case for the filename");
-            const page = parse(
-                await readFile(path.join(directory, file), "utf8"),
-                slug
-            );
-            if (!page) continue;
+            }
+
+            const source = await readFile(path.join(directory, file), "utf8");
+
+            const page = parse(source, slug);
+
+            if (!page) {
+                continue;
+            }
+
+            await validateProjectImage(page.project.image);
+
             const key = page.project.title.toLowerCase();
-            if (names.has(key))
+
+            if (names.has(key)) {
                 throw new Error(
                     `duplicate published title from ${names.get(key)}`
                 );
+            }
+
             names.set(key, file);
             pages.push(page);
         } catch (error) {
             throw new Error(
-                `${file}: ${error instanceof Error ? error.message : String(error)}`
+                `${file}: ${
+                    error instanceof Error ? error.message : String(error)
+                }`
             );
         }
     }
+
     return pages.sort(
         ({ project: a }, { project: b }) =>
             b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug)
@@ -155,7 +230,10 @@ export async function getProjects(): Promise<Project[]> {
 export async function getProjectBySlug(
     slug: string
 ): Promise<ProjectPageData | null> {
-    if (!validSlug.test(slug)) return null;
+    if (!validSlug.test(slug)) {
+        return null;
+    }
+
     return (
         (await published()).find((page) => page.project.slug === slug) ?? null
     );
@@ -167,7 +245,11 @@ export async function getRelatedProjects(
     limit = 2
 ): Promise<ProjectDetails[]> {
     const tags = new Set(currentStack?.map((name) => name.toLowerCase()));
-    if (!tags.size || limit <= 0) return [];
+
+    if (!tags.size || limit <= 0) {
+        return [];
+    }
+
     return (await published())
         .filter(({ project }) => project.slug !== currentSlug)
         .map(({ project }) => ({
