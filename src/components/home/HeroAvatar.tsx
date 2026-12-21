@@ -16,8 +16,8 @@ import { AvailableBadge } from "./AvailableBadge";
 
 const media = {
     banner: "/assets/ronaldogif.gif",
-    primary: "/assets/portrait.png",
-    alternate: "/assets/alternate.jpg",
+    primary: "/assets/unary.png",
+    alternate: "/assets/alternate.png",
     alternateAlt: "Alternate avatar",
     contactLabel: "Contact Me",
 };
@@ -96,7 +96,6 @@ export function HeroAvatar() {
                             src={media.banner}
                             alt=""
                             fill
-                            unoptimized
                             className={
                                 animatedBanner
                                     ? "object-cover motion-reduce:hidden"

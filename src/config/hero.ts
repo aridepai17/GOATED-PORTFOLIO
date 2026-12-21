@@ -3,7 +3,9 @@ import type { Profile, SocialLink } from "@/types/common";
 const profile: Profile = {
     name: "Advaith R Pai",
     description:
-        "I am a software engineer with a passion for building web applications and AI solutions.",
+        "I'm Advaith, a Software Engineer who likes building things that actually feel good to use. Most days I'm split between applied ML research and crafting clean, dark-mode web apps. I care a lot about the small details, whether that's tightening up a UI layout, keeping my commits clean, or dry-running an algorithm on paper until it clicks. \n\n" +
+        "Away from my laptop, I'm usually out on a run around Kochi chasing a faster 10K, putting work in the gym, taking my EcoSport for a ride, or slowly grinding through another stack of algorithmic problems. \n\n" +
+        "If you'd like the formal version, you can grab my resume here.",
     professions: ["Software Engineer", "Full Stack Developer", "AI Engineer"],
     availability: "Available for work",
     email: "advaithdepai26@gmail.com",
