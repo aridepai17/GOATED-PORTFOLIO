@@ -11,5 +11,5 @@ export const navItems = [
     { label: "Projects", href: "/projects", icon: FolderOpen, live: true },
     { label: "Blog", href: "/blog", icon: BookOpen, live: false },
     { label: "Resume", href: "/resume", icon: ScrollText, live: true },
-    { label: "Contact", href: "/contact", icon: CircleUserRound, live: false },
+    { label: "Contact", href: "/contact", icon: CircleUserRound, live: true },
 ] as const;
