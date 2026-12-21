@@ -10,6 +10,6 @@ export const navItems = [
     { label: "Home", href: "/", icon: House, live: true },
     { label: "Projects", href: "/projects", icon: FolderOpen, live: true },
     { label: "Blog", href: "/blog", icon: BookOpen, live: false },
-    { label: "Resume", href: "/resume", icon: ScrollText, live: false },
+    { label: "Resume", href: "/resume", icon: ScrollText, live: true },
     { label: "Contact", href: "/contact", icon: CircleUserRound, live: false },
 ] as const;
