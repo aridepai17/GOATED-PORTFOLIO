@@ -1,9 +1,19 @@
 "use client";
 
+import { useRef, useState, useSyncExternalStore } from "react";
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowUpRight, Mail, MessageCircle, Phone, User } from "lucide-react";
+import {
+    ArrowUpRight,
+    Loader2,
+    Mail,
+    MessageCircle,
+    Phone,
+    User,
+} from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
+import { Reveal } from "@/components/common/Reveal";
 import { Button } from "@/components/ui/button";
 import {
     type ContactFormValues,
@@ -45,9 +55,64 @@ const fields = [
 const inputStyle =
     "bg-background/60 border-border/80 placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-xl border pr-4 pl-10 text-base shadow-sm outline-none focus-visible:ring-2 aria-invalid:border-red-600 sm:text-sm dark:aria-invalid:border-red-400";
 
-export function ContactForm({ email }: { email: string }) {
+const subscribe = () => () => {};
+
+export function ContactForm({
+    email,
+    enabled,
+}: {
+    email: string;
+    enabled: boolean;
+}) {
+    const ready = useSyncExternalStore(
+        subscribe,
+        () => true,
+        () => false
+    );
+    if (!ready) {
+        return (
+            <p className="text-muted-foreground wrap-anywhere">
+                {email ? (
+                    <>
+                        Email me directly at{" "}
+                        <a
+                            href={`mailto:${email}`}
+                            className="text-foreground underline underline-offset-4"
+                        >
+                            {email}
+                        </a>
+                        .
+                    </>
+                ) : (
+                    "Enable JavaScript to use the contact form."
+                )}
+            </p>
+        );
+    }
+    return (
+        <Reveal delay={0.1}>
+            <InteractiveForm email={email} enabled={enabled} />
+        </Reveal>
+    );
+}
+
+function InteractiveForm({
+    email,
+    enabled,
+}: {
+    email: string;
+    enabled: boolean;
+}) {
+    const locked = useRef(false);
+    const [pending, setPending] = useState(false);
+    const [feedback, setFeedback] = useState<{
+        ok: boolean;
+        text: string;
+    } | null>(null);
     const {
         register,
+        handleSubmit,
+        reset,
         control,
         formState: { errors },
     } = useForm<ContactFormValues>({
@@ -56,6 +121,51 @@ export function ContactForm({ email }: { email: string }) {
         defaultValues: { name: "", phone: "", email: "", message: "" },
     });
     const message = useWatch({ control, name: "message" });
+
+    async function send(values: ContactFormValues) {
+        if (!enabled || locked.current) return;
+        locked.current = true;
+        setPending(true);
+        setFeedback(null);
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(values),
+                signal: AbortSignal.timeout(18000),
+            });
+            if (response.status === 429) {
+                const wait = Number(response.headers.get("Retry-After")) || 60;
+                setFeedback({
+                    ok: false,
+                    text: `Too many attempts. Try again in ${wait} seconds.`,
+                });
+                return;
+            }
+            if (response.status === 400 || response.status === 413) {
+                setFeedback({
+                    ok: false,
+                    text: "Check your details and message length, then try again.",
+                });
+                return;
+            }
+            if (!response.ok || (await response.json())?.success !== true)
+                throw new Error();
+            reset();
+            setFeedback({
+                ok: true,
+                text: "Thanks! Your message was accepted for delivery.",
+            });
+        } catch {
+            setFeedback({
+                ok: false,
+                text: "I couldn’t confirm delivery. Your draft is still here. Try again later or use the email link above.",
+            });
+        } finally {
+            locked.current = false;
+            setPending(false);
+        }
+    }
 
     return (
         <section
@@ -70,7 +180,7 @@ export function ContactForm({ email }: { email: string }) {
                 <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium tracking-[0.2em] uppercase">
                     <span
                         aria-hidden="true"
-                        className="size-2 rounded-full bg-amber-500"
+                        className={`size-2 rounded-full ${enabled ? "bg-green-500" : "bg-amber-500"}`}
                     />
                     Get in touch
                 </p>
@@ -84,11 +194,13 @@ export function ContactForm({ email }: { email: string }) {
                     id="delivery-note"
                     className="text-muted-foreground text-sm leading-6 wrap-anywhere"
                 >
-                    This form can’t send messages yet.
+                    {enabled
+                        ? "Share a few details below."
+                        : "This form is temporarily unavailable."}
                     {email && (
                         <>
                             {" "}
-                            Email me at{" "}
+                            {enabled ? "Or email me at " : "Email me at "}
                             <a
                                 className="text-foreground font-medium underline underline-offset-4"
                                 href={`mailto:${email}`}
@@ -104,7 +216,14 @@ export function ContactForm({ email }: { email: string }) {
                 aria-labelledby="contact-title"
                 aria-describedby="delivery-note"
                 noValidate
-                onSubmit={(event) => event.preventDefault()}
+                method="post"
+                aria-busy={pending}
+                onChange={() => {
+                    if (feedback) setFeedback(null);
+                }}
+                onSubmit={(event) => {
+                    void handleSubmit(send)(event);
+                }}
                 className="relative mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2"
             >
                 {fields.map(({ key, label, placeholder, Icon, type }) => {
@@ -117,6 +236,7 @@ export function ContactForm({ email }: { email: string }) {
                         id,
                         placeholder,
                         required: true,
+                        readOnly: pending,
                         "aria-invalid": Boolean(error),
                         "aria-describedby":
                             [hint, error && `${id}-error`]
@@ -189,14 +309,33 @@ export function ContactForm({ email }: { email: string }) {
                     );
                 })}
                 <Button
-                    disabled
+                    disabled={!enabled || pending}
                     type="submit"
                     aria-describedby="delivery-note"
                     className="bg-foreground text-background mt-2 h-12 w-full justify-between rounded-xl px-5 disabled:opacity-60 sm:col-span-2"
                 >
-                    Send message <ArrowUpRight aria-hidden="true" />
+                    {pending ? (
+                        <>
+                            Sending…{" "}
+                            <Loader2
+                                aria-hidden="true"
+                                className="motion-safe:animate-spin"
+                            />
+                        </>
+                    ) : (
+                        <>
+                            Send message <ArrowUpRight aria-hidden="true" />
+                        </>
+                    )}
                 </Button>
             </form>
+            <p
+                role="status"
+                aria-live="polite"
+                className={`relative mt-4 text-sm empty:hidden ${feedback?.ok ? "text-green-800 dark:text-green-300" : "text-red-700 dark:text-red-400"}`}
+            >
+                {feedback?.text}
+            </p>
         </section>
     );
 }
