@@ -96,7 +96,6 @@ export function HeroAvatar() {
                             src={media.banner}
                             alt=""
                             fill
-                            unoptimized
                             className={
                                 animatedBanner
                                     ? "object-cover motion-reduce:hidden"
@@ -128,7 +127,6 @@ export function HeroAvatar() {
                                     sizes="140px"
                                     alt={name}
                                     aria-hidden={selected}
-                                    unoptimized
                                     className={
                                         selected
                                             ? "object-cover opacity-0"
@@ -144,7 +142,6 @@ export function HeroAvatar() {
                                     sizes="140px"
                                     alt={media.alternateAlt || name}
                                     aria-hidden={!selected}
-                                    unoptimized
                                     className={
                                         selected
                                             ? "object-cover"
@@ -178,7 +175,6 @@ export function HeroAvatar() {
                                             fill
                                             sizes="140px"
                                             alt=""
-                                            unoptimized
                                             className="object-cover"
                                         />
                                     </motion.div>

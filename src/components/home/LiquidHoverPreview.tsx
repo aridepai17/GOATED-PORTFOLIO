@@ -23,7 +23,7 @@ const phrases: Phrase[] = [
     },
     {
         text: "ML research",
-        src: "/",
+        src: "",
         tilt: -5,
         color: "text-indigo-500",
     },
