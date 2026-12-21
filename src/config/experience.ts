@@ -23,11 +23,11 @@ export const experience: ExperienceEntry[] = [
             "I built a deep learning model that identifies vessel types from passive sonar recordings.",
         technologies: [
             "Python",
-            "Tensorflow",
-            "Numpy",
+            "TensorFlow",
+            "NumPy",
             "Matplotlib",
             "Pandas",
-            "Scikit-learn",
+            "scikit-learn",
         ],
         points: [
             "Converted over 100,000 sonar samples into Mel spectrograms and reduced preprocessing time by 35%.",
