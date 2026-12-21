@@ -9,7 +9,7 @@ import { useSound } from "@/context/SoundContext";
 const desktop = "(min-width: 48rem) and (hover: hover) and (pointer: fine)";
 const follow = { stiffness: 350, damping: 32, mass: 0.35 };
 const editable =
-    "textarea, input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range],[type=color],[type=file]), [contenteditable]:not([contenteditable=false]), iframe";
+    "textarea, input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=image]), [contenteditable]:not([contenteditable=false]), iframe";
 const interactive =
     "a[href], button, label, select, input, summary, [role=button], [role=link], [data-cursor=interactive]";
 
