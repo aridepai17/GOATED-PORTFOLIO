@@ -72,7 +72,7 @@ function OtherRoles() {
 }
 
 export function HeroInfo() {
-    const { name, description, email } = heroConfig;
+    const { name, description } = heroConfig;
 
     return (
         <div className="mt-5 text-center wrap-anywhere md:mt-20 md:text-left">
@@ -111,17 +111,15 @@ export function HeroInfo() {
                     </p>
                 </Reveal>
             )}
+            <Reveal
+                delay={0.45}
+                className="my-4 lg:group-has-[[data-contact-link]]/hero:hidden"
+            >
+                <RimLink href="/contact">Get in touch</RimLink>
+            </Reveal>
             {description.trim() && (
                 <Reveal delay={0.4}>
                     <LiquidHoverPreview description={description} />
-                </Reveal>
-            )}
-            {email && (
-                <Reveal
-                    delay={0.45}
-                    className="my-4 lg:group-has-[[data-avatar]_a[href^=mailto]]/hero:hidden"
-                >
-                    <RimLink href={`mailto:${email}`}>Get in touch</RimLink>
                 </Reveal>
             )}
             <SocialLiquidPreview />
