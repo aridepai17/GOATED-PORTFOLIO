@@ -134,12 +134,13 @@ html.theme-transition::view-transition-new(root) {
     display: flex;
     width: max-content;
     min-width: 200%;
-    animation: skills-marquee 25s linear infinite;
+    animation: skills-marquee 50s linear infinite;
 }
 
 .skills-track > ul {
     display: flex;
-    flex: 1 0 auto;
+    flex: 1 1 auto;
+    min-width: 0;
     flex-wrap: nowrap;
     align-items: center;
     justify-content: space-around;
@@ -147,7 +148,8 @@ html.theme-transition::view-transition-new(root) {
     padding-right: 0.75rem;
 }
 
-[data-skills="moving"] {
+[data-skills="moving"],
+[data-skills="paused"] {
     --fade: 4rem;
 
     mask-image: linear-gradient(
@@ -160,9 +162,16 @@ html.theme-transition::view-transition-new(root) {
 }
 
 @media (min-width: 640px) {
-    [data-skills="moving"] {
+    [data-skills="moving"],
+    [data-skills="paused"] {
         --fade: 6rem;
     }
+}
+
+/* Pause without resetting the animation */
+
+[data-skills="paused"] .skills-track {
+    animation-play-state: paused;
 }
 
 @media (hover: hover) {
@@ -174,6 +183,8 @@ html.theme-transition::view-transition-new(root) {
 .skills-toggle {
     display: inline-flex;
 }
+
+/* Static layout */
 
 [data-skills="static"] .skills-track {
     animation: none;
@@ -190,6 +201,8 @@ html.theme-transition::view-transition-new(root) {
 [data-skills="static"] .skills-track > ul[aria-hidden="true"] {
     display: none;
 }
+
+/* Accessibility fallback */
 
 @media (prefers-reduced-motion: reduce), (scripting: none) {
     .skills-track {
@@ -208,7 +221,8 @@ html.theme-transition::view-transition-new(root) {
         display: none;
     }
 
-    [data-skills="moving"] {
+    [data-skills="moving"],
+    [data-skills="paused"] {
         mask-image: none;
     }
 

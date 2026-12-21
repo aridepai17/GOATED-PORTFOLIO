@@ -69,7 +69,7 @@ export function SkillsCarousel() {
             </div>
             <div
                 className="overflow-hidden py-8"
-                data-skills={loop && !paused ? "moving" : "static"}
+                data-skills={!loop ? "static" : paused ? "paused" : "moving"}
             >
                 <div className="skills-track">
                     <SkillList />
