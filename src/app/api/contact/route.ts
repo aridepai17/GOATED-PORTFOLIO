@@ -1,38 +1,8 @@
-import { isIP } from "node:net";
 import { Resend } from "resend";
 
 import { getContactSettings } from "@/lib/contact";
+import { contactLimit } from "@/lib/contact-limit";
 import { contactFormSchema } from "@/validations/contact-schema";
-
-const windowMs = 60_000;
-const attempts = new Map<string, { count: number; expires: number }>();
-let sweepAt = 0;
-
-// Per-process only. Outside Vercel no proxy header is trusted.
-function retryAfter(request: Request) {
-    const now = Date.now();
-    if (now >= sweepAt) {
-        for (const [key, bucket] of attempts) {
-            if (bucket.expires <= now) attempts.delete(key);
-        }
-        sweepAt = now + windowMs;
-    }
-
-    const ip =
-        process.env.VERCEL === "1"
-            ? request.headers.get("x-vercel-forwarded-for")?.trim()
-            : undefined;
-    const key = ip && isIP(ip) ? ip : "shared";
-    const bucket = attempts.get(key);
-    if (!bucket || bucket.expires <= now) {
-        if (!bucket && attempts.size >= 10000) return 60;
-        attempts.set(key, { count: 1, expires: now + windowMs });
-        return 0;
-    }
-    if (bucket.count >= 5) return Math.ceil((bucket.expires - now) / 1000);
-    bucket.count++;
-    return 0;
-}
 
 function failure(status: number, seconds?: number) {
     return Response.json(
@@ -81,7 +51,8 @@ export async function POST(request: Request) {
     const settings = getContactSettings();
     if (!settings) return failure(503);
 
-    const seconds = retryAfter(request);
+    const seconds = await contactLimit(request);
+    if (seconds === null) return failure(503);
     if (seconds) return failure(429, seconds);
     const type = request.headers
         .get("content-type")
