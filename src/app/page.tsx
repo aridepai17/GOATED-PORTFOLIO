@@ -1,5 +1,7 @@
 import { Container } from "@/components/common/Container";
+import { Reveal } from "@/components/common/Reveal";
 import { Hero } from "@/components/home/Hero";
+import { SkillsCarousel } from "@/components/home/SkillsCarousel";
 import { siteConfig } from "@/config/meta";
 
 export const metadata = { title: siteConfig.name };
@@ -9,6 +11,9 @@ export default function Home() {
         <main>
             <Container className="mt-5 px-4 md:px-6 lg:px-0">
                 <Hero />
+                <Reveal delay={0.6}>
+                    <SkillsCarousel />
+                </Reveal>
             </Container>
         </main>
     );

@@ -117,3 +117,102 @@ html.theme-transition::view-transition-new(root) {
     opacity: 1 !important;
     transform: none !important;
 }
+
+/* Skills Carousel */
+
+@keyframes skills-marquee {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.skills-track {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    animation: skills-marquee 25s linear infinite;
+}
+
+.skills-track > ul {
+    display: flex;
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-around;
+    gap: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+[data-skills="moving"] {
+    --fade: 4rem;
+
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        black var(--fade),
+        black calc(100% - var(--fade)),
+        transparent
+    );
+}
+
+@media (min-width: 640px) {
+    [data-skills="moving"] {
+        --fade: 6rem;
+    }
+}
+
+@media (hover: hover) {
+    [data-skills="moving"]:hover .skills-track {
+        animation-play-state: paused;
+    }
+}
+
+.skills-toggle {
+    display: inline-flex;
+}
+
+[data-skills="static"] .skills-track {
+    animation: none;
+    width: 100%;
+    min-width: 0;
+}
+
+[data-skills="static"] .skills-track > ul {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding-right: 0;
+}
+
+[data-skills="static"] .skills-track > ul[aria-hidden="true"] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+    .skills-track {
+        animation: none;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .skills-track > ul {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        padding-right: 0;
+    }
+
+    .skills-track > ul[aria-hidden="true"] {
+        display: none;
+    }
+
+    [data-skills="moving"] {
+        mask-image: none;
+    }
+
+    .skills-toggle {
+        display: none;
+    }
+}
