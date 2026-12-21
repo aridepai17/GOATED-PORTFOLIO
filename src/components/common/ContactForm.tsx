@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
+import { Reveal } from "@/components/common/Reveal";
 import { Button } from "@/components/ui/button";
 import {
     type ContactFormValues,
@@ -54,7 +55,48 @@ const fields = [
 const inputStyle =
     "bg-background/60 border-border/80 placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-xl border pr-4 pl-10 text-base shadow-sm outline-none focus-visible:ring-2 aria-invalid:border-red-600 sm:text-sm dark:aria-invalid:border-red-400";
 
+const subscribe = () => () => {};
+
 export function ContactForm({
+    email,
+    enabled,
+}: {
+    email: string;
+    enabled: boolean;
+}) {
+    const ready = useSyncExternalStore(
+        subscribe,
+        () => true,
+        () => false
+    );
+    if (!ready) {
+        return (
+            <p className="text-muted-foreground wrap-anywhere">
+                {email ? (
+                    <>
+                        Email me directly at{" "}
+                        <a
+                            href={`mailto:${email}`}
+                            className="text-foreground underline underline-offset-4"
+                        >
+                            {email}
+                        </a>
+                        .
+                    </>
+                ) : (
+                    "Enable JavaScript to use the contact form."
+                )}
+            </p>
+        );
+    }
+    return (
+        <Reveal delay={0.1}>
+            <InteractiveForm email={email} enabled={enabled} />
+        </Reveal>
+    );
+}
+
+function InteractiveForm({
     email,
     enabled,
 }: {
@@ -175,7 +217,6 @@ export function ContactForm({
                 aria-describedby="delivery-note"
                 noValidate
                 method="post"
-                action="/api/contact"
                 aria-busy={pending}
                 onChange={() => {
                     if (feedback) setFeedback(null);
