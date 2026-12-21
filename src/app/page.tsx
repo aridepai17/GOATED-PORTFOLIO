@@ -1,5 +1,6 @@
 import { Container } from "@/components/common/Container";
 import { Reveal } from "@/components/common/Reveal";
+import { Experience } from "@/components/home/Experience";
 import { Hero } from "@/components/home/Hero";
 import { Projects } from "@/components/home/Projects";
 import { SkillsCarousel } from "@/components/home/SkillsCarousel";
@@ -12,12 +13,11 @@ export default function Home() {
         <main>
             <Container className="mt-5 px-4 md:px-6 lg:px-0">
                 <Hero />
-
                 <Reveal delay={0.6}>
                     <SkillsCarousel />
                 </Reveal>
-
                 <Projects />
+                <Experience />
             </Container>
         </main>
     );
