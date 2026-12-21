@@ -4,7 +4,7 @@ const profile: Profile = {
     name: "Advaith R Pai",
     description:
         "I am a software engineer with a passion for building web applications and AI solutions.",
-    professions: ["Software Engineer, Full Stack Developer, AI Engineer"],
+    professions: ["Software Engineer", "Full Stack Developer", "AI Engineer"],
     availability: "Available for work",
     email: "advaithdepai26@gmail.com",
 };
