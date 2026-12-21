@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import Image from "next/image";
+import Link from "next/link";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createPortal } from "react-dom";
 
 type Phrase = {
+    href?: string;
     text: string;
     src: string;
     tilt: number;
@@ -85,6 +87,7 @@ const phrases: Phrase[] = [
     },
     {
         text: "resume here",
+        href: "/resume",
         src: "/assets/resume.png",
         tilt: -2,
         color: "text-pink-500",
@@ -102,14 +105,14 @@ const pattern = new RegExp(
 
 type Preview = {
     item: Phrase;
-    trigger: HTMLButtonElement;
+    trigger: HTMLElement;
     left: number;
     top: number;
     x: number;
     y: number;
 };
 
-function measure(trigger: HTMLButtonElement, item: Phrase): Preview | null {
+function measure(trigger: HTMLElement, item: Phrase): Preview | null {
     const rect = trigger.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const width = 168;
@@ -293,7 +296,7 @@ export function LiquidHoverPreview({ description }: { description: string }) {
         cancelClose();
         if (!pinned.current) timer.current = window.setTimeout(close, 160);
     }
-    function open(trigger: HTMLButtonElement, item: Phrase) {
+    function open(trigger: HTMLElement, item: Phrase) {
         cancelClose();
         if (trigger !== pinned.current) pinned.current = null;
         const next = measure(trigger, item);
@@ -339,25 +342,44 @@ export function LiquidHoverPreview({ description }: { description: string }) {
                             entry.text.toLowerCase() === part.toLowerCase()
                     );
                     if (!item) return part;
-                    if (!item.src || failed.includes(item.src))
+                    const canPreview = item.src && !failed.includes(item.src);
+                    if (!canPreview && !item.href)
                         return (
                             <Highlight key={i} text={part} color={item.color} />
                         );
+
+                    const previewProps = {
+                        className:
+                            "text-foreground max-w-full cursor-pointer font-medium underline decoration-neutral-400/60 decoration-dashed underline-offset-4",
+                        onPointerEnter: (
+                            event: React.PointerEvent<HTMLElement>
+                        ) => {
+                            if (canPreview && event.pointerType === "mouse")
+                                open(event.currentTarget, item);
+                        },
+                        onPointerLeave: leave,
+                        onFocus: (event: React.FocusEvent<HTMLElement>) => {
+                            if (
+                                canPreview &&
+                                event.currentTarget.matches(":focus-visible")
+                            )
+                                open(event.currentTarget, item);
+                        },
+                        onBlur: close,
+                    };
+
+                    if (item.href)
+                        return (
+                            <Link key={i} href={item.href} {...previewProps}>
+                                {part}
+                            </Link>
+                        );
+
                     return (
                         <button
                             key={i}
                             type="button"
-                            className="text-foreground max-w-full cursor-pointer font-medium underline decoration-neutral-400/60 decoration-dashed underline-offset-4"
-                            onPointerEnter={(e) => {
-                                if (e.pointerType === "mouse")
-                                    open(e.currentTarget, item);
-                            }}
-                            onPointerLeave={leave}
-                            onFocus={(e) => {
-                                if (e.currentTarget.matches(":focus-visible"))
-                                    open(e.currentTarget, item);
-                            }}
-                            onBlur={close}
+                            {...previewProps}
                             onClick={(e) => {
                                 if (pinned.current === e.currentTarget)
                                     return close();
