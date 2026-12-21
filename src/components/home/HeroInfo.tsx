@@ -9,6 +9,7 @@ import { RimLink } from "@/components/common/RimButton";
 import { heroConfig } from "@/config/hero";
 
 import { LiquidHoverPreview } from "./LiquidHoverPreview";
+import { SocialLiquidPreview } from "./SocialLiquidPreview";
 
 const [primary, ...others] = Array.from(
     new Set(heroConfig.professions.map((role) => role.trim()).filter(Boolean))
@@ -123,6 +124,7 @@ export function HeroInfo() {
                     <RimLink href={`mailto:${email}`}>Get in touch</RimLink>
                 </Reveal>
             )}
+            <SocialLiquidPreview />
         </div>
     );
 }
