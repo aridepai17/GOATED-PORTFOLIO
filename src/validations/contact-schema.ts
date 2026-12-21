@@ -7,7 +7,8 @@ export const contactFormSchema = z.object({
         .string()
         .trim()
         .min(2, "Enter at least 2 characters.")
-        .max(100, "Keep your name within 100 characters."),
+        .max(100, "Keep your name within 100 characters.")
+        .regex(/^[^\r\n]+$/, "Use a single line for your name."),
     phone: z
         .string()
         .trim()
