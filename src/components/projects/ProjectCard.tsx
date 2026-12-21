@@ -98,7 +98,13 @@ function Stack({ project }: { project: Project }) {
     );
 }
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+    project,
+    heading = "h3",
+}: {
+    project: Project;
+    heading?: "h2" | "h3";
+}) {
     const working = project.status === "Working";
     return (
         <article
@@ -107,7 +113,7 @@ export function ProjectCard({ project }: { project: Project }) {
         >
             <Preview project={project} />
             <Heading
-                as="h3"
+                as={heading}
                 id={`project-${project.slug}`}
                 className="text-2xl font-medium tracking-tight wrap-anywhere sm:text-2xl"
             >
