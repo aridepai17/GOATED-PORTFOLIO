@@ -29,14 +29,27 @@ function parse(source: string, slug: string): ProjectPageData | null {
     if (data.isPublished === false) return null;
     if (data.isPublished !== true)
         throw new Error("isPublished must be true or false");
+
     function link(key: string) {
         if (data[key] === undefined || data[key] === "") return;
+
         const value = field(key);
-        const url = URL.parse(value);
-        if (!url || url.protocol !== "https:" || url.username || url.password)
+
+        let url: URL;
+
+        try {
+            url = new URL(value);
+        } catch {
             throw new Error(`${key} needs a public HTTPS URL`);
+        }
+
+        if (url.protocol !== "https:" || url.username || url.password) {
+            throw new Error(`${key} needs a public HTTPS URL`);
+        }
+
         return value;
     }
+
     const date = field("date");
     const timestamp = Date.parse(date);
     if (
