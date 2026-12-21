@@ -5,10 +5,13 @@ export const messageLimit = 1000;
 export const contactFormSchema = z.object({
     name: z
         .string()
+        .regex(
+            /^[^\r\n\u0085\u2028\u2029]*$/,
+            "Use a single line for your name."
+        )
         .trim()
         .min(2, "Enter at least 2 characters.")
-        .max(100, "Keep your name within 100 characters.")
-        .regex(/^[^\r\n]+$/, "Use a single line for your name."),
+        .max(100, "Keep your name within 100 characters."),
     phone: z
         .string()
         .trim()
