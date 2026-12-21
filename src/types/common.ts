@@ -19,3 +19,8 @@ export type SocialLink = {
     name: "X" | "GitHub" | "LinkedIn" | "Email" | "Instagram" | "Threads";
     href: string;
 };
+
+export type Skill = {
+    name: string;
+    icon: ReactNode;
+};
