@@ -8,6 +8,9 @@ import { SubHeading } from "@/components/common/SubHeading";
 import { Separator } from "@/components/ui/separator";
 import { heroConfig } from "@/config/hero";
 import { siteConfig } from "@/config/meta";
+import { getContactSettings } from "@/lib/contact";
+
+export const dynamic = "force-dynamic";
 
 const description = "Have a role in mind or a project you’d like to discuss?";
 
@@ -29,7 +32,10 @@ export default function ContactPage() {
                     <Separator className="mt-10 mb-5" />
                 </Reveal>
                 <Reveal delay={0.1}>
-                    <ContactForm email={heroConfig.email} />
+                    <ContactForm
+                        email={heroConfig.email}
+                        enabled={Boolean(getContactSettings())}
+                    />
                 </Reveal>
             </Container>
         </main>
