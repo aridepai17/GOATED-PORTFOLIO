@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { BriefcaseBusiness, ChevronDown } from "lucide-react";
 
 import { Heading } from "@/components/common/Heading";
@@ -5,9 +7,44 @@ import { Reveal } from "@/components/common/Reveal";
 import { type ExperienceEntry, experience } from "@/config/experience";
 import { getStacks } from "@/config/technologies";
 
-function Role({ entry }: { entry: ExperienceEntry }) {
+export function ExperienceDetails({ entry }: { entry: ExperienceEntry }) {
     const stacks = getStacks(entry.technologies);
-    const expandable = stacks.length > 0 || entry.points.length > 0;
+    return (
+        <>
+            {stacks.length > 0 && (
+                <div className="mt-5">
+                    <h3 className="mb-3 text-sm font-semibold">
+                        Technologies &amp; Tools
+                    </h3>
+                    <ul className="flex flex-wrap gap-2">
+                        {stacks.map(({ name, Icon }) => (
+                            <li
+                                key={name}
+                                className="bg-muted/50 flex max-w-full items-center gap-1.5 rounded-md border border-dashed p-2 text-sm font-medium"
+                            >
+                                {Icon}
+                                <span className="min-w-0">{name}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+            {entry.points.length > 0 && (
+                <div className="mt-4">
+                    <h3 className="mb-2 text-sm font-semibold">What I did</h3>
+                    <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm leading-6">
+                        {entry.points.map((point) => (
+                            <li key={point}>{point}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </>
+    );
+}
+
+function Role({ entry }: { entry: ExperienceEntry }) {
+    const expandable = entry.technologies.length > 0 || entry.points.length > 0;
     const summary = (
         <>
             <span className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
@@ -53,36 +90,7 @@ function Role({ entry }: { entry: ExperienceEntry }) {
                     <summary className="focus-visible:outline-ring cursor-pointer list-none rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 [&::-webkit-details-marker]:hidden">
                         {summary}
                     </summary>
-                    {stacks.length > 0 && (
-                        <div className="mt-5">
-                            <h3 className="mb-3 text-sm font-semibold">
-                                Technologies &amp; Tools
-                            </h3>
-                            <ul className="flex flex-wrap gap-2">
-                                {stacks.map(({ name, Icon }) => (
-                                    <li
-                                        key={name}
-                                        className="bg-muted/50 flex max-w-full items-center gap-1.5 rounded-md border border-dashed p-2 text-sm font-medium"
-                                    >
-                                        {Icon}
-                                        <span className="min-w-0">{name}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                    {entry.points.length > 0 && (
-                        <div className="mt-4">
-                            <h3 className="mb-2 text-sm font-semibold">
-                                What I did
-                            </h3>
-                            <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm leading-6">
-                                {entry.points.map((point) => (
-                                    <li key={point}>{point}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
+                    <ExperienceDetails entry={entry} />
                 </details>
             ) : (
                 summary
@@ -114,6 +122,14 @@ export function Experience() {
                         <Role key={entry.id} entry={entry} />
                     ))}
                 </ol>
+                <div className="mt-7 flex justify-center py-5">
+                    <Link
+                        href="/work"
+                        className="border-border bg-background hover:bg-muted focus-visible:outline-ring dark:border-input dark:bg-input/30 dark:hover:bg-input/50 inline-flex min-h-10 items-center justify-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+                    >
+                        View work experience
+                    </Link>
+                </div>
             </section>
         </Reveal>
     );
