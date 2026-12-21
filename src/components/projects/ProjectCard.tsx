@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { ArrowUpRight } from "lucide-react";
 
@@ -117,7 +118,16 @@ export function ProjectCard({
                 id={`project-${project.slug}`}
                 className="text-2xl font-medium tracking-tight wrap-anywhere sm:text-2xl"
             >
-                {project.shortTitle}
+                <Link
+                    className="group/title flex items-start justify-between gap-3 underline-offset-4 hover:underline"
+                    href={`/projects/${project.slug}`}
+                >
+                    <span className="min-w-0">{project.shortTitle}</span>
+                    <ArrowUpRight
+                        aria-hidden="true"
+                        className="text-muted-foreground group-hover/title:text-foreground mt-1 size-6 shrink-0 motion-safe:transition-transform motion-safe:group-hover/title:translate-x-1 motion-safe:group-hover/title:-translate-y-1"
+                    />
+                </Link>
             </Heading>
             <p className="mt-3 line-clamp-2 max-w-sm text-sm leading-6 wrap-anywhere text-neutral-600 dark:text-neutral-400">
                 {project.description}
