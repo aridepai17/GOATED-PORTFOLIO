@@ -1,6 +1,7 @@
 import { type ReactNode, Suspense } from "react";
 
 import "@/app/globals.css";
+import { CustomCursor } from "@/components/common/CustomCursor";
 import { Navbar } from "@/components/common/Navbar";
 import { NavigationProgress } from "@/components/common/NavigationProgress";
 import { archivo, caveat, instrumentSerif } from "@/config/font";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                         <NavigationProgress />
                     </Suspense>
                     {children}
+                    <CustomCursor />
                     <Navbar />
                 </AppProviders>
             </body>
