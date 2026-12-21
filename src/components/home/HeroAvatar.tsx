@@ -44,7 +44,7 @@ function SoundButton() {
 }
 
 export function HeroAvatar() {
-    const { name, email } = heroConfig;
+    const { name } = heroConfig;
     const { playSound } = useSound();
     const reduced = useReducedMotion();
     const [alternate, setAlternate] = useState(false);
@@ -214,10 +214,11 @@ export function HeroAvatar() {
             <div className="md:absolute md:inset-x-0 md:top-full">
                 <AvailableBadge />
             </div>
-            {email && media.contactLabel && (
+            {media.contactLabel && (
                 <div className="absolute -bottom-5 -left-28 hidden w-28 -rotate-12 lg:block">
                     <motion.a
-                        href={`mailto:${email}`}
+                        href="/contact"
+                        data-contact-link=""
                         className={`${caveat.className} text-muted-foreground hover:text-foreground block text-2xl wrap-anywhere`}
                         whileHover={
                             reduced ? undefined : { rotate: [0, -5, 10, 5, 0] }
