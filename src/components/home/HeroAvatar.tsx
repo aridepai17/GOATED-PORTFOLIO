@@ -16,8 +16,8 @@ import { AvailableBadge } from "./AvailableBadge";
 
 const media = {
     banner: "/assets/ronaldogif.gif",
-    primary: "/assets/portrait.png",
-    alternate: "/assets/alternate.jpg",
+    primary: "/assets/unary.png",
+    alternate: "/assets/alternate.png",
     alternateAlt: "Alternate avatar",
     contactLabel: "Contact Me",
 };
@@ -128,6 +128,7 @@ export function HeroAvatar() {
                                     sizes="140px"
                                     alt={name}
                                     aria-hidden={selected}
+                                    unoptimized
                                     className={
                                         selected
                                             ? "object-cover opacity-0"
@@ -143,6 +144,7 @@ export function HeroAvatar() {
                                     sizes="140px"
                                     alt={media.alternateAlt || name}
                                     aria-hidden={!selected}
+                                    unoptimized
                                     className={
                                         selected
                                             ? "object-cover"
@@ -176,6 +178,7 @@ export function HeroAvatar() {
                                             fill
                                             sizes="140px"
                                             alt=""
+                                            unoptimized
                                             className="object-cover"
                                         />
                                     </motion.div>

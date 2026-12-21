@@ -8,6 +8,8 @@ import { Reveal } from "@/components/common/Reveal";
 import { RimLink } from "@/components/common/RimButton";
 import { heroConfig } from "@/config/hero";
 
+import { LiquidHoverPreview } from "./LiquidHoverPreview";
+
 const [primary, ...others] = Array.from(
     new Set(heroConfig.professions.map((role) => role.trim()).filter(Boolean))
 );
@@ -110,9 +112,7 @@ export function HeroInfo() {
             )}
             {description.trim() && (
                 <Reveal delay={0.4}>
-                    <p className="mt-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
-                        {description}
-                    </p>
+                    <LiquidHoverPreview description={description} />
                 </Reveal>
             )}
             {email && (
