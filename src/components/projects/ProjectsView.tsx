@@ -55,7 +55,16 @@ function ProjectRow({
                     as={featured ? "h3" : "h2"}
                     className="mt-0 text-2xl font-medium sm:text-2xl"
                 >
-                    {shortTitle}
+                    <Link
+                        className="group/title flex items-start justify-between gap-3 underline-offset-4 hover:underline"
+                        href={`/projects/${slug}`}
+                    >
+                        <span className="min-w-0">{shortTitle}</span>
+                        <ArrowUpRight
+                            aria-hidden="true"
+                            className="text-muted-foreground group-hover/title:text-foreground mt-1 size-6 shrink-0 motion-safe:transition-transform motion-safe:group-hover/title:translate-x-1 motion-safe:group-hover/title:-translate-y-1"
+                        />
+                    </Link>
                 </Heading>
                 <p className="text-muted-foreground mt-1 line-clamp-2 max-w-sm text-sm leading-6">
                     {description}
