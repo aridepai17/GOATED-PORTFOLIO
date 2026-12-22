@@ -13,3 +13,16 @@ export const navItems = [
     { label: "Resume", href: "/resume", icon: ScrollText, live: true },
     { label: "Contact", href: "/contact", icon: CircleUserRound, live: true },
 ] as const;
+
+export const personalConfig = [
+    {
+        title: "Books",
+        href: "/books",
+        description: "Browse my reading list by genre.",
+    },
+    {
+        title: "Movies",
+        href: "/movies",
+        description: "Explore my film and TV recommendations.",
+    },
+] as const;
