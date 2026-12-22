@@ -5,6 +5,7 @@ import { Experience } from "@/components/home/Experience";
 import { Github } from "@/components/home/Github";
 import { Hero } from "@/components/home/Hero";
 import { InsightCard } from "@/components/home/InsightCard";
+import { Personal } from "@/components/home/Personal";
 import { Projects } from "@/components/home/Projects";
 import { SkillsCarousel } from "@/components/home/SkillsCarousel";
 import { siteConfig } from "@/config/meta";
@@ -24,6 +25,7 @@ export default function Home() {
                 <Github />
                 <InsightCard />
                 <Blog />
+                <Personal />
             </Container>
         </main>
     );
