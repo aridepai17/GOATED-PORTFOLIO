@@ -323,3 +323,43 @@ export function SocialLiquidPreview() {
         </Reveal>
     );
 }
+
+export function FooterSocialLinks() {
+    if (!links.length) return null;
+    return (
+        <div
+            role="group"
+            aria-label="Footer social links"
+            className="flex flex-wrap justify-center gap-1"
+        >
+            {links.map(({ name, href }) => {
+                const external = name !== "Email";
+                return (
+                    <a
+                        key={name}
+                        href={href}
+                        aria-label={
+                            external ? `${name} (opens in a new tab)` : name
+                        }
+                        target={external ? "_blank" : undefined}
+                        rel={external ? "noopener noreferrer" : undefined}
+                        className="grid size-10 place-items-center rounded-lg text-neutral-600 hover:text-neutral-950 motion-safe:transition motion-safe:hover:-translate-y-0.5 dark:text-neutral-400 dark:hover:text-white"
+                    >
+                        <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            className="size-5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="1.6"
+                        >
+                            {marks[name]}
+                        </svg>
+                    </a>
+                );
+            })}
+        </div>
+    );
+}

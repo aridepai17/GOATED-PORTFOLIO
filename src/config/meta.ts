@@ -7,3 +7,23 @@ export const siteConfig = {
     description: heroConfig.description,
     url: siteUrl || undefined,
 };
+
+export function feedOrigin() {
+    const base = siteConfig.url;
+    if (!base) return null;
+    try {
+        const url = new URL(base);
+        if (
+            !["https:", "http:"].includes(url.protocol) ||
+            url.username ||
+            url.password ||
+            url.pathname !== "/" ||
+            url.search ||
+            url.hash
+        )
+            return null;
+        return url.origin;
+    } catch {
+        return null;
+    }
+}
