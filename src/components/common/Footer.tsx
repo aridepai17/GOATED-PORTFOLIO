@@ -8,7 +8,6 @@ import { FooterSocialLinks } from "@/components/home/SocialLiquidPreview";
 import { CurrentYear } from "@/config/CurrentYear";
 import { footerLinks } from "@/config/common";
 import { heroConfig } from "@/config/hero";
-import { feedOrigin } from "@/config/meta";
 
 const linkStyle =
     "inline-flex min-h-8 items-center text-sm font-medium text-neutral-600 hover:text-neutral-950 motion-safe:transition-colors dark:text-neutral-400 dark:hover:text-white";
@@ -65,15 +64,13 @@ export function Footer() {
                                 {name}
                             </Link>
                         ))}
-                        {feedOrigin() && (
-                            <a
-                                className={linkStyle}
-                                href="/blog/feed.xml"
-                                type="application/rss+xml"
-                            >
-                                RSS Feed
-                            </a>
-                        )}
+                        <a
+                            className={linkStyle}
+                            href="/blog/feed.xml"
+                            type="application/rss+xml"
+                        >
+                            RSS Feed
+                        </a>
                     </nav>
                     <FooterSocialLinks />
                 </div>
