@@ -38,14 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const { blog, cover } = await load(slug);
     const base = siteConfig.url;
+    const articleUrl = base ? new URL(`/blog/${slug}`, base) : undefined;
     return {
         title: `${blog.title} | ${siteConfig.name}`,
         description: blog.desc,
         authors: [{ name: siteConfig.name }],
-        ...(base && {
-            alternates: { canonical: new URL(`/blog/${slug}`, base) },
-        }),
+        ...(articleUrl && { alternates: { canonical: articleUrl } }),
         openGraph: {
+            ...(articleUrl && { url: articleUrl }),
             type: "article",
             title: blog.title,
             description: blog.desc,
