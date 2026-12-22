@@ -24,3 +24,21 @@ export function calendarSize(days: Contribution[], width: number, gap: number) {
     const size = Math.floor((width + gap) / columns) - gap;
     return Math.max(11, Math.min(22, size));
 }
+
+export type Repository = { name: string; date: string; stars: number };
+
+const markers = ["💥", "🌟", "🚀", "⚡", "🪐", "🔥", "🎯", "🌊"];
+
+export function repositoryDays(repos: Repository[]) {
+    const groups = new Map<string, Repository[]>();
+    for (const repo of repos) {
+        const existing = groups.get(repo.date);
+        if (existing) existing.push(repo);
+        else groups.set(repo.date, [repo]);
+    }
+    return groups;
+}
+
+export function repositoryMarker(date: string) {
+    return markers[Math.floor(Date.parse(date) / 86_400_000) % markers.length];
+}

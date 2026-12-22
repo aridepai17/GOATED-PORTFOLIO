@@ -4,13 +4,20 @@ import { useEffect, useRef, useState } from "react";
 
 import dynamic from "next/dynamic";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Star } from "lucide-react";
 import { useTheme } from "next-themes";
 import type { BlockElement } from "react-activity-calendar";
 
 import { Heading } from "@/components/common/Heading";
 import { githubConfig } from "@/config/github";
-import { type Contribution, activityStats, calendarSize } from "@/lib/github";
+import {
+    type Contribution,
+    type Repository,
+    activityStats,
+    calendarSize,
+    repositoryDays,
+    repositoryMarker,
+} from "@/lib/github";
 
 const Calendar = dynamic(
     () => import("react-activity-calendar").then((mod) => mod.ActivityCalendar),
@@ -22,12 +29,36 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 const { username, profile, gap, theme } = githubConfig;
 
-type Tip = { text: string; x: number; y: number };
+type Tip = { date: string; text: string; x: number; y: number };
 
 function Chart({ days }: { days: Contribution[] }) {
     const ref = useRef<HTMLDivElement>(null);
     const [size, setSize] = useState(11);
     const [tip, setTip] = useState<Tip | null>(null);
+    const [events, setEvents] = useState<Map<string, Repository[]>>(
+        () => new Map()
+    );
+    useEffect(() => {
+        const controller = new AbortController();
+        async function loadRepositories() {
+            try {
+                const response = await fetch("/api/github/repos", {
+                    signal: controller.signal,
+                });
+                if (!response.ok) return;
+                const data: { repos: Repository[] } = await response.json();
+                if (!controller.signal.aborted && Array.isArray(data.repos)) {
+                    setEvents(repositoryDays(data.repos));
+                }
+            } catch {
+                // Repository markers are optional. The contribution data stands alone.
+            }
+        }
+        void loadRepositories();
+        return () => controller.abort();
+    }, []);
+    const tipRepos = tip ? (events.get(tip.date) ?? []) : [];
+    const hasMarkers = days.some((day) => events.has(day.date));
     const { resolvedTheme } = useTheme();
     const scheme = resolvedTheme === "dark" ? "dark" : "light";
     const { longest, active, peak, total } = activityStats(days);
@@ -46,11 +77,20 @@ function Chart({ days }: { days: Contribution[] }) {
     function renderDay(block: BlockElement, day: Contribution) {
         const { date, count, level } = day;
         const text = `${dateFormat.format(new Date(date))} · ${count.toLocaleString("en-US")} ${count === 1 ? "contribution" : "contributions"}`;
+        const repos = events.get(date);
+        const marker = repos && repositoryMarker(date);
+        const details = repos
+            ?.map(
+                (repo) =>
+                    `${repo.name}, ${repo.stars} ${repo.stars === 1 ? "star" : "stars"}`
+            )
+            .join("; ");
         function show(el: SVGGElement) {
             const box = ref.current?.getBoundingClientRect();
             if (!box) return;
             const point = el.getBoundingClientRect();
             setTip({
+                date,
                 text,
                 x: Math.max(
                     112,
@@ -66,7 +106,9 @@ function Chart({ days }: { days: Contribution[] }) {
         return (
             <g
                 role="img"
-                aria-label={text}
+                aria-label={
+                    details ? `${text}. New repositories: ${details}` : text
+                }
                 data-day={date}
                 tabIndex={date === days[days.length - 1].date ? 0 : -1}
                 className="group cursor-default outline-none"
@@ -105,21 +147,25 @@ function Chart({ days }: { days: Contribution[] }) {
                     fill="transparent"
                     className="stroke-transparent group-hover:stroke-current group-focus-visible:stroke-current"
                 />
-                {count > 0 && (
+                {(marker || count > 0) && (
                     <text
                         x={size / 2}
                         y={Number(block.props.y) + size / 2}
                         textAnchor="middle"
                         dominantBaseline="central"
                         fontWeight={700}
-                        fontSize={Math.min(
-                            size * 0.55,
-                            (size * 1.45) / String(count).length
-                        )}
+                        fontSize={
+                            marker
+                                ? Math.max(10, size * 0.9)
+                                : Math.min(
+                                      size * 0.55,
+                                      (size * 1.45) / String(count).length
+                                  )
+                        }
                         fill={darkInk ? "#071729" : "#fff"}
                         className="pointer-events-none select-none"
                     >
-                        {count}
+                        {marker ?? count}
                     </text>
                 )}
             </g>
@@ -178,6 +224,23 @@ function Chart({ days }: { days: Contribution[] }) {
                         className="bg-foreground text-background pointer-events-none absolute z-20 w-56 max-w-full -translate-x-1/2 -translate-y-full rounded-xl px-2 py-2 text-center text-xs shadow-lg"
                         style={{ left: tip.x, top: tip.y - 6 }}
                     >
+                        {tipRepos.slice(0, 3).map((repo) => (
+                            <div
+                                key={repo.name}
+                                className="mb-1 flex items-center justify-between gap-2 text-left font-semibold"
+                            >
+                                <span className="min-w-0 truncate">
+                                    {repo.name}
+                                </span>
+                                <span className="inline-flex shrink-0 items-center gap-1">
+                                    <Star className="size-3" />
+                                    {repo.stars.toLocaleString("en-US")}
+                                </span>
+                            </div>
+                        ))}
+                        {tipRepos.length > 3 && (
+                            <p className="mb-1">+{tipRepos.length - 3} more</p>
+                        )}
                         {tip.text}
                     </div>
                 )}
@@ -195,6 +258,7 @@ function Chart({ days }: { days: Contribution[] }) {
                     />
                 ))}
                 <span className="ml-2">More</span>
+                {hasMarkers && <span className="ml-3">💥 New repo</span>}
             </div>
         </>
     );
