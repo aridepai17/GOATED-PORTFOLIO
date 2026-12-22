@@ -12,6 +12,7 @@ const summaries = z.object({
     ),
 });
 const heartbeats = z.object({
+    timezone: z.string().min(1),
     data: z.array(z.object({ time: z.number(), editor: z.string().nullish() })),
 });
 
@@ -55,6 +56,43 @@ async function read(
     return response.json();
 }
 
+let accountTimezone: string | undefined;
+
+async function recentHeartbeats(token: string, threshold: number) {
+    // Heartbeats use account-local dates. Bootstrap with a non-future date
+    // and use the timezone returned by WakaTime for subsequent requests.
+    const probeDate = accountTimezone
+        ? localDay(Date.now(), accountTimezone)
+        : priorDay(localDay(Date.now(), "UTC"));
+    const probe = heartbeats.parse(
+        await read(token, "heartbeats", { date: probeDate })
+    );
+    const now = Date.now();
+    const last = localDay(now, probe.timezone);
+    // Only the current display day can contribute. Bound unusually long
+    // thresholds while allowing for daylight saving transitions.
+    const first = localDay(
+        now - Math.min(threshold, 48 * 3600) * 1000,
+        probe.timezone
+    );
+    accountTimezone = probe.timezone;
+
+    const dates: string[] = [];
+    for (let day = last; day >= first; day = priorDay(day)) dates.push(day);
+    const pages = await Promise.all(
+        dates.map(async (date) => {
+            if (date === probeDate) return probe.data;
+            const page = heartbeats.parse(
+                await read(token, "heartbeats", { date })
+            );
+            if (page.timezone !== probe.timezone)
+                throw new Error("Account timezone changed");
+            return page.data;
+        })
+    );
+    return pages.flat();
+}
+
 async function sample(
     token: string,
     timezone: string,
@@ -68,9 +106,7 @@ async function sample(
             end: date,
             timezone,
         }).then((value) => summaries.parse(value).data),
-        read(token, "heartbeats", { date, timezone }).then(
-            (value) => heartbeats.parse(value).data
-        ),
+        recentHeartbeats(token, threshold),
     ]);
     const seconds = (day: string) => {
         const entry = totals.find((item) => item.range.date === day);
