@@ -12,22 +12,17 @@ export function ReadingProgress() {
             if (frame) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
-                // Finish at the article's end, before the related cards.
-                const distance =
-                    article.getBoundingClientRect().bottom +
-                    window.scrollY -
-                    window.innerHeight;
-                setPercent(
-                    distance <= 0
-                        ? 100
-                        : Math.min(
-                              100,
-                              Math.max(
-                                  0,
-                                  Math.floor((100 * window.scrollY) / distance)
-                              )
-                          )
-                );
+                const { top, bottom, height } = article.getBoundingClientRect();
+                const distance = height - window.innerHeight;
+                if (bottom <= window.innerHeight) {
+                    setPercent(100);
+                } else if (top >= 0 || distance <= 0) {
+                    setPercent(0);
+                } else {
+                    setPercent(
+                        Math.min(100, Math.floor((-top * 100) / distance))
+                    );
+                }
             });
         };
         const observer = new ResizeObserver(schedule);
