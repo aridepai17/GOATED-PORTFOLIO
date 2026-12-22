@@ -9,6 +9,7 @@ import { useTheme } from "next-themes";
 import type { BlockElement } from "react-activity-calendar";
 
 import { Heading } from "@/components/common/Heading";
+import { WakaTimeData } from "@/components/home/WakatimeData";
 import { githubConfig } from "@/config/github";
 import {
     type Contribution,
@@ -326,9 +327,13 @@ export function Github() {
                     />
                 </a>
             </div>
-            <p>
-                <strong>{username}</strong> · Contributions over the past year
-            </p>
+            <div className="flex flex-col justify-between gap-2 md:flex-row">
+                <p>
+                    <strong>{username}</strong> · Contributions over the past
+                    year
+                </p>
+                <WakaTimeData />
+            </div>
             {days === undefined ? (
                 <p
                     role="status"
