@@ -126,6 +126,7 @@ export function BlogList({ rows }: { rows: Row[] }) {
                         key={row.slug}
                         onPointerEnter={(event) => {
                             if (
+                                !row.cover ||
                                 event.pointerType !== "mouse" ||
                                 !window.matchMedia(
                                     "(min-width: 768px) and (any-hover: hover) and (prefers-reduced-motion: no-preference)"
