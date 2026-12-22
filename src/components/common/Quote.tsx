@@ -12,7 +12,7 @@ const entries = quotes.filter(
 
 export function Quote() {
     const [selected, setSelected] = useState<number | null>(
-        entries.length === 1 ? 0 : null
+        entries.length > 0 ? 0 : null
     );
 
     useEffect(() => {
