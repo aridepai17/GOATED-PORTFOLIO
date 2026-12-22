@@ -5,6 +5,7 @@ import { VercelAnalytics } from "@/components/analytics/VercelAnalytics";
 import { CustomCursor } from "@/components/common/CustomCursor";
 import { Navbar } from "@/components/common/Navbar";
 import { NavigationProgress } from "@/components/common/NavigationProgress";
+import { Quote } from "@/components/common/Quote";
 import { archivo, caveat, instrumentSerif } from "@/config/font";
 import { AppProviders } from "@/providers/AppProviders";
 
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                         <NavigationProgress />
                     </Suspense>
                     {children}
+                    <Quote />
                     <CustomCursor />
                     <Navbar />
                     {(web || speed) && (
