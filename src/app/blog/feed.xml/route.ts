@@ -15,8 +15,8 @@ function xml(value: string) {
         .replaceAll("'", "&apos;");
 }
 
-export async function GET() {
-    const origin = feedOrigin();
+export async function GET(request: Request) {
+    const origin = feedOrigin(new URL(request.url).origin);
     if (!origin) {
         return new Response("RSS feed unavailable. Check SITE_URL.", {
             status: 503,
