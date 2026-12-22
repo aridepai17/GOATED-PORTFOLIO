@@ -8,13 +8,9 @@ export const siteConfig = {
     url: siteUrl || undefined,
 };
 
-export function feedOrigin(requestOrigin?: string) {
-    const base = requestOrigin ?? siteConfig.url;
-    if (!base) {
-        return process.env.NODE_ENV === "development"
-            ? "http://localhost:3000"
-            : null;
-    }
+export function feedOrigin() {
+    const base = siteConfig.url;
+    if (!base) return null;
     try {
         const url = new URL(base);
         if (

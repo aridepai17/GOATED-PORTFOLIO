@@ -16,7 +16,8 @@ function xml(value: string) {
 }
 
 export async function GET(request: Request) {
-    const origin = feedOrigin(new URL(request.url).origin);
+    const origin =
+        feedOrigin() ?? new URL(request.url).origin ?? "http://localhost:3000";
     if (!origin) {
         return new Response("RSS feed unavailable. Check SITE_URL.", {
             status: 503,
