@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 async function availableCovers() {
-    const covers = new Set<string>();
+    const covers = new Map<string, `/books/${string}`>();
     try {
         const files = await readdir(
             path.join(process.cwd(), "public", "books"),
@@ -32,9 +32,12 @@ async function availableCovers() {
         for (const file of files) {
             if (
                 file.isFile() &&
-                /^[\w.-]+\.(?:avif|webp|png|jpe?g)$/i.test(file.name)
+                /\.(?:avif|webp|png|jpe?g)$/i.test(file.name)
             ) {
-                covers.add(`/books/${file.name}`);
+                covers.set(
+                    `/books/${file.name}`,
+                    `/books/${encodeURIComponent(file.name)}`
+                );
             }
         }
     } catch (error) {
@@ -43,7 +46,7 @@ async function availableCovers() {
     return covers;
 }
 
-function groupBooks() {
+function groupBooks(covers: Map<string, `/books/${string}`>) {
     const shelves = new Map<string, { label: string; items: typeof books }>();
     for (const book of books) {
         const name = book.name.trim();
@@ -51,7 +54,11 @@ function groupBooks() {
         if (!name || !label) continue;
         const key = label.toLowerCase();
         const shelf = shelves.get(key);
-        const item = { ...book, name };
+        const item = {
+            ...book,
+            name,
+            imageUrl: book.imageUrl && covers.get(book.imageUrl),
+        };
         if (shelf) shelf.items.push(item);
         else shelves.set(key, { label, items: [item] });
     }
@@ -59,8 +66,7 @@ function groupBooks() {
 }
 
 export default async function BooksPage() {
-    const shelves = groupBooks();
-    const covers = await availableCovers();
+    const shelves = groupBooks(await availableCovers());
 
     return (
         <main>
@@ -97,8 +103,7 @@ export default async function BooksPage() {
                                                 className="group min-w-0"
                                             >
                                                 <div className="bg-muted relative grid aspect-[2/3] place-items-center overflow-hidden rounded-lg">
-                                                    {imageUrl &&
-                                                    covers.has(imageUrl) ? (
+                                                    {imageUrl ? (
                                                         <Image
                                                             src={imageUrl}
                                                             loading={
