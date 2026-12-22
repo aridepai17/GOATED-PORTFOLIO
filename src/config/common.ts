@@ -9,7 +9,7 @@ import {
 export const navItems = [
     { label: "Home", href: "/", icon: House, live: true },
     { label: "Projects", href: "/projects", icon: FolderOpen, live: true },
-    { label: "Blog", href: "/blog", icon: BookOpen, live: false },
+    { label: "Blog", href: "/blog", icon: BookOpen, live: true },
     { label: "Resume", href: "/resume", icon: ScrollText, live: true },
     { label: "Contact", href: "/contact", icon: CircleUserRound, live: true },
 ] as const;

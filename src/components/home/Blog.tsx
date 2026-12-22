@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { BookOpen } from "lucide-react";
 
 import { BlogCard } from "@/components/blogs/BlogCard";
@@ -6,7 +8,8 @@ import { Reveal } from "@/components/common/Reveal";
 import { getBlogs } from "@/lib/blog";
 
 export async function Blog() {
-    const recent = (await getBlogs()).slice(0, 3);
+    const posts = await getBlogs();
+    const recent = posts.slice(0, 3);
     if (!recent.length) return null;
 
     return (
@@ -28,6 +31,16 @@ export async function Blog() {
                         </li>
                     ))}
                 </ul>
+                {posts.length > recent.length && (
+                    <div className="my-5 flex justify-center">
+                        <Link
+                            href="/blog"
+                            className="hover:bg-muted focus-visible:outline-ring inline-flex min-h-10 items-center rounded-lg border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4"
+                        >
+                            Show all blogs
+                        </Link>
+                    </div>
+                )}
             </section>
         </Reveal>
     );
