@@ -12,7 +12,7 @@ const publishedDate = new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
 });
 
-async function hasCover(image: string) {
+export async function hasCover(image: string) {
     try {
         return (await stat(path.join(process.cwd(), "public", image))).isFile();
     } catch {
@@ -20,12 +20,27 @@ async function hasCover(image: string) {
     }
 }
 
-export async function BlogCard({ blog }: { blog: Blog }) {
+export async function BlogCard({
+    blog,
+    indexPage = false,
+}: {
+    blog: Blog;
+    indexPage?: boolean;
+}) {
     const { title, desc, date, image } = blog;
     return (
-        <article className="mt-7 flex items-center gap-4 sm:gap-8">
+        <article
+            className={
+                indexPage
+                    ? "flex items-center"
+                    : "mt-7 flex items-center gap-4 sm:gap-8"
+            }
+        >
             <div className="min-w-0 flex-1 space-y-2 wrap-anywhere">
-                <Heading as="h3" className="mt-0 text-lg sm:text-lg">
+                <Heading
+                    as={indexPage ? "h2" : "h3"}
+                    className="mt-0 text-lg sm:text-lg"
+                >
                     {title}
                 </Heading>
                 <p className="text-muted-foreground line-clamp-1 max-w-xl text-xs sm:text-sm">
@@ -41,8 +56,20 @@ export async function BlogCard({ blog }: { blog: Blog }) {
                     />
                     {publishedDate.format(new Date(date))}
                 </time>
+                {indexPage && blog.tags.length > 0 && (
+                    <ul aria-label="Tags" className="flex flex-wrap gap-2">
+                        {blog.tags.map((tag) => (
+                            <li
+                                key={tag}
+                                className="text-muted-foreground rounded-md border px-2 py-0.5 text-xs"
+                            >
+                                {tag}
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </div>
-            {image && (await hasCover(image)) && (
+            {!indexPage && image && (await hasCover(image)) && (
                 <Image
                     src={image}
                     alt=""
