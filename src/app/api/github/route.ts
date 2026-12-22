@@ -27,15 +27,15 @@ export async function GET() {
             .filter(({ date }) => date >= first && date <= today)
             .sort((a, b) => a.date.localeCompare(b.date));
 
-        // An incomplete series could invent a streak or look like inactivity.
+        // Both UTC endpoints count, including any leap day in the interval.
+        const dayMs = 86_400_000;
+        const startMs = start.getTime();
+        const expectedDays = (Date.parse(today) - startMs) / dayMs + 1;
         if (
-            contributions.length < 364 ||
+            contributions.length !== expectedDays ||
             contributions.some(
                 ({ date }, index) =>
-                    index > 0 &&
-                    Date.parse(date) -
-                        Date.parse(contributions[index - 1].date) !==
-                        86400000
+                    Date.parse(date) !== startMs + index * dayMs
             )
         )
             throw new Error("Incomplete calendar");
