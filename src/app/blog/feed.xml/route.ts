@@ -1,29 +1,5 @@
-import { siteConfig } from "@/config/meta";
+import { feedOrigin, siteConfig } from "@/config/meta";
 import { getBlogs } from "@/lib/blog";
-
-function feedOrigin() {
-    const base = siteConfig.url;
-    if (!base) {
-        return process.env.NODE_ENV === "development"
-            ? "http://localhost:3000"
-            : null;
-    }
-    try {
-        const url = new URL(base);
-        if (
-            !["https:", "http:"].includes(url.protocol) ||
-            url.username ||
-            url.password ||
-            url.pathname !== "/" ||
-            url.search ||
-            url.hash
-        )
-            return null;
-        return url.origin;
-    } catch {
-        return null;
-    }
-}
 
 function xml(value: string) {
     // XML 1.0 excludes most control characters and unpaired surrogates.
