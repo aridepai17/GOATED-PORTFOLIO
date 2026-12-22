@@ -26,3 +26,15 @@ export const personalConfig = [
         description: "Explore my film and TV recommendations.",
     },
 ] as const;
+
+export const footerLinks = [
+    { name: "Home", href: "/" },
+    { name: "Projects", href: "/projects" },
+    { name: "Blog", href: "/blog" },
+    { name: "Work", href: "/work" },
+    { name: "Resume", href: "/resume" },
+    { name: "Contact", href: "/contact" },
+    { name: "Side Quests", href: "/side-quests" },
+    ...personalConfig.map(({ title, href }) => ({ name: title, href })),
+    { name: "Designs", href: "/designs" },
+] as const;

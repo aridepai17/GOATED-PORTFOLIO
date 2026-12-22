@@ -3,6 +3,7 @@ import { type ReactNode, Suspense } from "react";
 import "@/app/globals.css";
 import { VercelAnalytics } from "@/components/analytics/VercelAnalytics";
 import { CustomCursor } from "@/components/common/CustomCursor";
+import { Footer } from "@/components/common/Footer";
 import { Navbar } from "@/components/common/Navbar";
 import { NavigationProgress } from "@/components/common/NavigationProgress";
 import { Quote } from "@/components/common/Quote";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     </Suspense>
                     {children}
                     <Quote />
+                    <Footer />
                     <CustomCursor />
                     <Navbar />
                     {(web || speed) && (
