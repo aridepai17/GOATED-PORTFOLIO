@@ -137,7 +137,7 @@ function Chart({ days }: { days: Contribution[] }) {
                     el?.focus({ preventScroll: true });
                 }}
             >
-                {!marker && block}
+                {block}
                 <rect
                     x={0}
                     y={block.props.y}
