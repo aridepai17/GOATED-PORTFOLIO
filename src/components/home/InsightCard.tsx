@@ -173,7 +173,7 @@ export function InsightCard() {
                                                             ? 1
                                                             : 0.25
                                                     }
-                                                    className="motion-safe:transition-opacity"
+                                                    className="motion-safe:transition-[stop-opacity]"
                                                 />
                                             )
                                         )}
