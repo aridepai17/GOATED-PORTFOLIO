@@ -332,6 +332,14 @@ html.theme-transition::view-transition-new(root) {
     color: var(--foreground);
 }
 
+@media print {
+    .designs-notice {
+        color: #111;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
 @keyframes designs-shimmer {
     from {
         background-position-x: 200%;

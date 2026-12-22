@@ -27,7 +27,7 @@ export default function DesignsPage() {
                 </Reveal>
                 <Reveal delay={0.15}>
                     <div className="grid min-h-[30vh] place-items-center">
-                        <p className="designs-notice px-2 text-center font-serif text-[min(16vw,3.75rem)] leading-tight italic sm:text-8xl">
+                        <p className="designs-notice px-2 text-center font-serif text-[min(14vw,6rem)] leading-tight italic">
                             Coming soon…
                         </p>
                     </div>
