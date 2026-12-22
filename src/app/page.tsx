@@ -2,6 +2,7 @@ import { Container } from "@/components/common/Container";
 import { Reveal } from "@/components/common/Reveal";
 import { Blog } from "@/components/home/Blog";
 import { Experience } from "@/components/home/Experience";
+import { Github } from "@/components/home/Github";
 import { Hero } from "@/components/home/Hero";
 import { Projects } from "@/components/home/Projects";
 import { SkillsCarousel } from "@/components/home/SkillsCarousel";
@@ -19,6 +20,7 @@ export default function Home() {
                 </Reveal>
                 <Projects />
                 <Experience />
+                <Github />
                 <Blog />
             </Container>
         </main>
