@@ -7,8 +7,10 @@ import { notFound } from "next/navigation";
 
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import rehypeSlug from "rehype-slug";
 
 import { hasCover, publishedDate } from "@/components/blogs/BlogCard";
+import { BlogTableOfContents } from "@/components/blogs/BlogTableOfContents";
 import { ReadingProgress } from "@/components/blogs/ReadingProgress";
 import { RelatedBlogs } from "@/components/blogs/RelatedBlogs";
 import { Container } from "@/components/common/Container";
@@ -108,6 +110,7 @@ export default async function ArticlePage({ params }: Props) {
                                 {publishedDate.format(new Date(blog.date))}
                             </time>
                         </div>
+                        <BlogTableOfContents key={slug} />
                     </header>
                     {cover && (
                         <div className="bg-muted relative mt-9 aspect-video overflow-hidden rounded-2xl border">
@@ -122,7 +125,16 @@ export default async function ArticlePage({ params }: Props) {
                     )}
                     <Separator className="my-10" />
                     <div id="blog-content" className="project-content">
-                        <MDXRemote source={content} />
+                        <MDXRemote
+                            source={content}
+                            options={{
+                                mdxOptions: {
+                                    rehypePlugins: [
+                                        [rehypeSlug, { prefix: "section-" }],
+                                    ],
+                                },
+                            }}
+                        />
                     </div>
                 </article>
                 <ReadingProgress key={slug} />
