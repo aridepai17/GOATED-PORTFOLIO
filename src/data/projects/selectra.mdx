@@ -41,7 +41,7 @@ SELECTRA is designed to be frictionless. By eliminating the need for user authen
 
 ## Architectural Deep Dive
 
-SELECTRA is built as a highly responsive Single Page Application (SPA) designed around a serverless, client-first architecture. By offloading heavy processing tasks directly to the user's browser, the application achieves zero-latency file uploads and strict data privacy.
+SELECTRA is built as a highly responsive Single Page Application (SPA) designed around a client-first architecture. Heavy rasterization runs in the browser to keep the UI snappy and avoid server-side file handling, but uploaded files and extracted resume text are still sent to Puter for cloud storage and LLM evaluation, so privacy and upload latency are bounded by that round trip rather than being fully local.
 
 The application pipeline is broken into three distinct engineering phases:
 
