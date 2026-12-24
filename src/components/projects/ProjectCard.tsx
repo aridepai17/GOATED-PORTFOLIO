@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { ArrowUpRight } from "lucide-react";
 
@@ -7,9 +10,14 @@ import { Heading } from "@/components/common/Heading";
 import type { Project } from "@/types/projects";
 
 function Preview({ project }: { project: Project }) {
+    const router = useRouter();
     const { imgUrl, shortTitle, githubLink, live } = project;
+    const handleClick = () => router.push(`/projects/${project.slug}`);
     return (
-        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900">
+        <div
+            className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900"
+            onClick={handleClick}
+        >
             <Image
                 fill
                 src={imgUrl}
@@ -22,7 +30,10 @@ function Preview({ project }: { project: Project }) {
                 className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-transparent"
             />
             {(live || githubLink) && (
-                <div className="absolute right-3 bottom-3 flex gap-2 transition duration-200 group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-within:translate-y-0 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:translate-y-1.5 [@media(hover:hover)_and_(pointer:fine)]:opacity-0">
+                <div
+                    className="absolute right-3 bottom-3 flex gap-2 transition duration-200 group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-within:translate-y-0 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:translate-y-1.5 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
+                    onClick={(e) => e.stopPropagation()}
+                >
                     {live && (
                         <a
                             href={live}

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import {
     ArrowUpRight,
@@ -33,14 +34,19 @@ function ProjectRow({
     project: Project;
     featured: boolean;
 }) {
+    const router = useRouter();
     const { slug, imgUrl, shortTitle, description, tool, githubLink, live } =
         project;
+    const handleClick = () => router.push(`/projects/${slug}`);
     return (
         <article
             aria-labelledby={`row-${slug}`}
             className="group hover:bg-muted/30 flex min-w-0 flex-col gap-3 rounded-xl transition-colors sm:flex-row sm:items-center sm:p-4 md:gap-4 md:p-3"
         >
-            <div className="bg-muted relative hidden aspect-video w-40 shrink-0 overflow-hidden rounded-lg sm:block">
+            <div
+                className="bg-muted relative hidden aspect-video w-40 shrink-0 cursor-pointer overflow-hidden rounded-lg sm:block"
+                onClick={handleClick}
+            >
                 <Image
                     src={imgUrl}
                     alt={`${shortTitle} project preview`}
@@ -72,7 +78,10 @@ function ProjectRow({
                 <p className="text-muted-foreground mt-2 text-xs">{tool}</p>
             </div>
             {(githubLink || live) && (
-                <div className="flex shrink-0 gap-2 sm:ml-auto">
+                <div
+                    className="flex shrink-0 gap-2 sm:ml-auto"
+                    onClick={(e) => e.stopPropagation()}
+                >
                     {(
                         [
                             ["GitHub", githubLink],
