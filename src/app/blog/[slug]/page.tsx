@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
 
 import { hasCover, publishedDate } from "@/components/blogs/BlogCard";
 import { BlogTableOfContents } from "@/components/blogs/BlogTableOfContents";
@@ -129,6 +130,7 @@ export default async function ArticlePage({ params }: Props) {
                             source={content}
                             options={{
                                 mdxOptions: {
+                                    remarkPlugins: [remarkGfm],
                                     rehypePlugins: [
                                         [rehypeSlug, { prefix: "section-" }],
                                     ],
