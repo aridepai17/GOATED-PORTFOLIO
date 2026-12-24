@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+
+import { readdir } from "node:fs/promises";
+import path from "node:path";
 
 import { Container } from "@/components/common/Container";
 import { Heading } from "@/components/common/Heading";
@@ -6,7 +10,7 @@ import { Reveal } from "@/components/common/Reveal";
 import { SubHeading } from "@/components/common/SubHeading";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/meta";
-import { movies } from "@/lib/personal";
+import { Movie, movies } from "@/lib/personal";
 
 const description = "Films and shows I keep recommending to friends.";
 
@@ -15,8 +19,53 @@ export const metadata: Metadata = {
     description,
 };
 
-export default function MoviesPage() {
-    const picks = movies.filter(({ title }) => title.trim().length > 0);
+async function availableCovers() {
+    const covers = new Map<string, `/movies/${string}`>();
+    try {
+        const files = await readdir(
+            path.join(process.cwd(), "public", "movies"),
+            {
+                withFileTypes: true,
+            }
+        );
+        for (const file of files) {
+            if (
+                file.isFile() &&
+                /\.(?:avif|webp|png|jpe?g)$/i.test(file.name)
+            ) {
+                covers.set(
+                    `/movies/${file.name}`,
+                    `/movies/${encodeURIComponent(file.name)}`
+                );
+            }
+        }
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    return covers;
+}
+
+function groupMovies(covers: Map<string, `/movies/${string}`>) {
+    const shelves = new Map<string, { label: string; items: Movie[] }>();
+    for (const movie of movies) {
+        const title = movie.title.trim();
+        const label = movie.category?.trim();
+        if (!title || !label) continue;
+        const key = label.toLowerCase();
+        const shelf = shelves.get(key);
+        const item: Movie = {
+            ...movie,
+            title,
+            imageUrl: movie.imageUrl && covers.get(movie.imageUrl),
+        };
+        if (shelf) shelf.items.push(item);
+        else shelves.set(key, { label, items: [item] });
+    }
+    return Array.from(shelves.values());
+}
+
+export default async function MoviesPage() {
+    const shelves = groupMovies(await availableCovers());
 
     return (
         <main>
@@ -26,37 +75,64 @@ export default function MoviesPage() {
                     <SubHeading>{description}</SubHeading>
                     <Separator className="mt-10 mb-5" />
                 </Reveal>
-                {picks.length === 0 ? (
+                {shelves.length === 0 && (
                     <p className="text-muted-foreground py-12 text-center text-sm">
                         No recommendations yet.
                     </p>
-                ) : (
-                    <ul className="my-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                        {picks.map(({ title, year }, index) => (
-                            <li
-                                key={`${title}-${year}-${index}`}
-                                className="min-w-0"
-                            >
-                                <Reveal
-                                    delay={Math.min(index, 7) * 0.08}
-                                    className="rounded-xl bg-neutral-100 px-5 py-3 ring ring-neutral-300 dark:bg-neutral-900 dark:ring-neutral-700"
-                                >
-                                    <h2 className="font-semibold wrap-anywhere">
-                                        {title.trim()}
-                                    </h2>
-                                    {year !== undefined &&
-                                        Number.isInteger(year) &&
-                                        year >= 1000 &&
-                                        year <= 9999 && (
-                                            <SubHeading className="mt-1">
-                                                {year}
-                                            </SubHeading>
-                                        )}
-                                </Reveal>
-                            </li>
-                        ))}
-                    </ul>
                 )}
+                <div className="space-y-10">
+                    {shelves.map(({ label, items }, index) => (
+                        <Reveal
+                            key={label}
+                            delay={0.1 + Math.min(index, 5) * 0.08}
+                        >
+                            <section aria-labelledby={`shelf-${index}`}>
+                                <Heading
+                                    as="h2"
+                                    id={`shelf-${index}`}
+                                    className="wrap-anywhere"
+                                >
+                                    {label}
+                                </Heading>
+                                <ul className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                                    {items.map(
+                                        ({ title, imageUrl }, position) => (
+                                            <li
+                                                key={`${title}-${position}`}
+                                                className="group min-w-0"
+                                            >
+                                                <div className="bg-muted relative mb-3 grid aspect-[2/3] place-items-center overflow-hidden rounded-lg">
+                                                    {imageUrl ? (
+                                                        <Image
+                                                            src={imageUrl}
+                                                            loading={
+                                                                index === 0 &&
+                                                                position === 0
+                                                                    ? "eager"
+                                                                    : "lazy"
+                                                            }
+                                                            alt=""
+                                                            fill
+                                                            sizes="(min-width: 1024px) 138px, (min-width: 768px) 165px, (min-width: 640px) 33vw, 50vw"
+                                                            className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+                                                        />
+                                                    ) : (
+                                                        <div className="text-muted-foreground size-7">
+                                                            🎬
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <h2 className="mt-3 font-semibold wrap-anywhere">
+                                                    {title}
+                                                </h2>
+                                            </li>
+                                        )
+                                    )}
+                                </ul>
+                            </section>
+                        </Reveal>
+                    ))}
+                </div>
             </Container>
         </main>
     );
