@@ -1,34 +1,86 @@
 ---
 title: "ROOMIFY"
 shortTitle: "ROOMIFY"
-about: "A full-stack web application for discovering, booking, and managing rooms and stays with a clean, modern interface."
-description: "Built a responsive room discovery and booking platform focused on streamlined search, clear availability states, and frictionless user flows. Designed with a minimalist, high-contrast UI and structured architecture for fast browsing and reliable state management."
+about: "An AI-powered architectural visualization platform that transforms 2D floor plans into photorealistic 3D renders using Google Gemini 2.5 Flash and Puter.js."
+description: "An AI-powered architectural visualization platform that transforms 2D floor plans into photorealistic 3D renders using Google Gemini 2.5 Flash and Puter.js."
 image: "/projects/roomify.png"
 stack:
-    - "Next.js"
+    - "React"
     - "TypeScript"
     - "Tailwind CSS"
-github: ""
-live: ""
+    - "React Router"
+    - "Google Gemini"
+    - "Puter.js"
+    - "Docker"
+github: "https://github.com/aridepai17/ROOMIFY"
+live: "https://roomify-virid-three.vercel.app"
 timeline: "April 2026"
-role: "Solo Developer"
+role: "Full-Stack & AI Engineer"
 team: "Solo"
 status: "Working"
 isPublished: true
 date: "2026-04-01"
 ---
 
-## Overview
+## The Spatial Design Challenge
 
-**ROOMIFY** is a web application built to simplify browsing, comparing, and managing room listings or bookings. Rather than overwhelming users with cluttered travel-style dashboards, it focuses on crisp hierarchy, fast filtering, and straightforward booking flows.
+Traditional architectural visualization suffers from severe industry bottlenecks. Manual 3D modeling is exceptionally time-consuming, often taking days or weeks to complete. Furthermore, professional rendering software carries prohibitive costs running into thousands annually, while imposing steep technical barriers that require specialized expertise in tools like Blender, SketchUp, or AutoCAD. Crucially, the iterative design process introduces friction, where making minor changes means starting over from scratch.
 
-## Key Features
+**Roomify** was architected to eliminate these barriers by providing an AI-first design environment that allows architects, interior designers, and homeowners to visualize, render, and transform 2D floor plans into photorealistic 3D environments instantly.
 
-- **Structured Room Discovery:** Clean listing cards and filters make it easy to scan room details, pricing, and availability at a glance.
-- **Streamlined Booking Flow:** Guides users from browsing to selection with minimal friction and clear status feedback.
-- **Responsive Design System:** Built with Tailwind CSS for fast, consistent usability across desktop and mobile viewports.
-- **Maintainable Architecture:** Organized around reusable components and predictable state handling so new listing fields or booking rules can be added cleanly.
+## Core Capabilities & Spatial UX
 
-## Engineering Focus
+Roomify delivers an intuitive, high-performance interface optimized for rapid design iteration and seamless client presentations:
 
-The goal was to create a polished, intuitive product experience with attention to layout spacing, interactive clarity, and reliable end-to-end flows from discovery through confirmation.
+- **Instant 2D-to-3D Conversion:** Upload any standard floor plan and receive a photorealistic render in seconds.
+- **Smart Geometry Detection:** The underlying AI accurately interprets complex structural layouts, including walls, doors, windows, and architectural constraints.
+- **Automated Furniture Mapping:** Intelligently translates 2D schematic icons into realistic 3D representations such as beds, sofas, dining sets, and kitchen fixtures.
+- **Interactive Before/After Comparison:** Integrates side-by-side comparison sliders to evaluate architectural transformations directly in the browser.
+- **Persistent Project Management:** Automatically saves rendered outputs, source files, and metadata within a unified project gallery.
+
+## Neural Rendering & Cloud Architecture
+
+Roomify leverages a decoupled, serverless architecture that pairs modern frontend reactivity with powerful decentralized cloud services and multimodal AI.
+
+![Roomify system architecture](/projects/roomify-architecture.svg)
+
+- **Generative AI Engine:** Utilizes Google Gemini 2.5 Flash to execute high-fidelity image-to-image transformation based on customized architectural prompts.
+- **Serverless Cloud Infrastructure:** Powered entirely by Puter.js, handling user authentication, decentralized file storage, key-value metadata persistence, and background worker execution.
+
+## Component Topology & Data Pipeline
+
+The application is engineered on React Router v7, enforcing clean separation between public landing views and dynamic project visualizers.
+
+![Roomify component topology](/projects/roomifytopology.svg)
+
+The execution lifecycle follows a streamlined, asynchronous pipeline:
+
+1. **Upload Phase:** Users upload high-resolution floor plan images (supporting JPG and PNG formats up to 10MB).
+2. **Processing Phase:** Images are parsed and encoded locally into Base64 data streams within the client environment.
+3. **Generative Phase:** The payload is routed to the Gemini AI action handler, where spatial prompts and image data are synthesized.
+4. **Persistence Phase:** Resulting 3D renders are committed directly to the Puter File System along with project metadata.
+5. **Presentation Phase:** The UI instantly mounts the generated render alongside interactive comparison tools.
+
+## Security, Isolation & KV Storage
+
+To safeguard intellectual property and personal design data, Roomify implements multi-layered security protocols:
+
+- **Secure OAuth & JWT Handling:** User identity and authorization tokens are managed seamlessly via Puter.js secure authentication flows.
+- **Encrypted Key-Value Storage:** All project configurations and metadata are persisted within encrypted KV stores.
+- **Strict File System Isolation:** User assets are sandboxed into private directory partitions, ensuring total isolation between accounts.
+- **Client-Side Pre-Processing:** Raw floor plan files undergo local validation and processing before network transmission.
+
+## Deployment & Containerization
+
+Roomify is fully containerized with Docker, ensuring reproducible builds and flexible deployment options across modern cloud platforms:
+
+- **Container Runtime:** Multi-stage Docker definitions optimize image size for production environments.
+- **Cloud-Agnostic Hosting:** Ready for seamless integration with AWS ECS, Google Cloud Run, Azure Container Apps, and platform-as-a-service providers like Railway and Render.
+
+## Scalability Roadmap
+
+Future iterations of Roomify are positioned to expand advanced spatial capabilities, including:
+
+- **Real-Time 3D Material Swapping:** Live texture and lighting adjustments directly on the rendered output.
+- **Multi-User Collaboration:** Shared workspace rooms for real-time design reviews between clients and architects.
+- **CAD File Support:** Direct native parsing for vector-based architectural blueprints (DWG/DXF formats).

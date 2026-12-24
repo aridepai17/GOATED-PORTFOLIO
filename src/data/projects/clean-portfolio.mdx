@@ -1,37 +1,88 @@
 ---
 title: "CLEAN PORTFOLIO"
 shortTitle: "CLEAN PORTFOLIO"
-about: "A minimalist developer portfolio featuring an AI assistant, live GitHub and LeetCode GraphQL stats, and MDX-powered case studies."
-description: "Designed and built a high-contrast, dark-mode developer portfolio with Next.js, TypeScript, and Tailwind CSS. Integrates a Groq-powered AI assistant for interactive Q&A about my work, real-time GitHub and LeetCode GraphQL API integrations for live activity metrics, and a structured MDX pipeline for technical project writeups."
+about: "A production-grade personal engineering showcase featuring a streaming Groq AI assistant, authenticated live developer metrics, MDX content architecture, and defense-in-depth edge security."
+description: "A production-grade personal engineering showcase featuring a streaming Groq AI assistant, authenticated live developer metrics, MDX content architecture, and defense-in-depth edge security."
 image: "/projects/cleanportfolio.png"
 stack:
     - "Next.js"
+    - "React"
     - "TypeScript"
     - "Tailwind CSS"
     - "Groq"
-    - "GraphQL"
-    - "MDX"
-github: ""
-live: ""
+    - "GitHub GraphQL"
+    - "LeetCode GraphQL"
+    - "Telegram Bot API"
+    - "Zod"
+    - "Framer Motion"
+github: "https://github.com/aridepai17/ADVAITH-R-PAI-PORTFOLIO"
+live: "https://advaithrpai.tech"
 timeline: "August 2026"
-role: "Solo Developer"
+role: "Full-Stack & Systems Engineer"
 team: "Solo"
 status: "Working"
 isPublished: true
 date: "2026-08-01"
 ---
 
-## Overview
+## Beyond the Static Resume
 
-**CLEAN PORTFOLIO** is a minimalist, high-contrast developer portfolio built to showcase engineering projects, technical writing, and live coding activity without visual clutter. Drawing inspiration from modern developer-first interfaces like Vercel, Dovetail, and Readme.com, the site prioritizes typography, fast page loads, and direct access to real work.
+Most developer portfolios are static HTML brochures wired to hardcoded JSON arrays-they tell a recruiter what you built, without demonstrating how you think about architecture, edge cases, or production resilience.
 
-## Key Features
+This portfolio was engineered as a living full-stack system rather than a template. Every section is backed by live data, server-side caching, or hardened serverless API routes: a streaming AI assistant grounded in my work, authenticated GraphQL developer metrics, a type-safe MDX content engine, and a zero-dependency contact pipeline routing directly to Telegram.
 
-- **Groq-Powered AI Assistant:** An embedded conversational assistant backed by Groq for low-latency responses, allowing recruiters and visitors to ask questions about my projects, experience, and technical stack directly from the portfolio.
-- **Live GitHub & LeetCode Stats:** Uses GraphQL queries to pull real-time commit activity, repository metrics, and problem-solving progress so the portfolio stays current without manual updates.
-- **MDX Case Studies:** Projects and writeups are authored in MDX with structured YAML frontmatter, keeping content version-controlled, easy to maintain, and flexible enough for rich formatting.
-- **Minimalist Design System:** Built with Tailwind CSS in a dark-mode-first aesthetic, focusing on clean spacing, crisp hierarchy, and fast readability across desktop and mobile.
+## System Architecture & Serverless Topology
 
-## Engineering Focus
+The application isolates browser presentation, edge security middleware, Next.js 15 serverless/RSC compute, and external APIs-keeping server-only secrets (`GROQ_API_KEY`, `GITHUB_ACCESS_TOKEN`, `TELEGRAM_BOT_TOKEN`) out of the client bundle.
 
-The goal was to move away from static, hard-coded portfolio pages toward a system that reflects ongoing engineering work automatically—combining static MDX generation for speed with dynamic GraphQL data fetching and lightweight AI inference.
+![Portfolio system architecture](/projects/cleanportfolioarchitecture.svg)
+
+- **Edge & App Boundary:** `src/middleware.ts` sits between client requests and App Router endpoints while excluding static assets.
+- **Dedicated Proxies:** `/api/chat`, `/api/github`, and `/api/contact` isolate upstream auth and transport protocols from browser code.
+
+## AI Assistant: Hydration Guard & SSE Pipeline
+
+Pairing `localStorage` persistence with live Server-Sent Events (SSE) in React 19 breaks easily if client hydration races with active streams or overwrites saved threads.
+
+![ChatBubble hydration and SSE state machine](/projects/chatbubblehydration.svg)
+
+- **Hydration Gatekeeper:** Starts with a static `initialMessages` greeting for SSR parity, reads and sanitizes `localStorage` in a post-mount `useEffect` (stripping stale `isStreaming: true` flags), and flips `isInitialized = true` before enabling writes.
+- **Token Streaming:** `POST /api/chat` proxies Groq's `gpt-oss-120b` stream while `eventsource-parser` appends deltas to `accumulatedText` by `botMessageId` UUID.
+
+## Defense-in-Depth Security & Request Funnel
+
+Public LLM and messaging routes are gated sequentially so malformed payloads, abuse, and injection attempts fail fast before touching external APIs.
+
+![Defense-in-depth security funnel](/projects/defenseindepthsecurity.svg)
+
+- **Headers & Rate Limits:** Sets `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, 1-year HSTS, a scoped CSP (`frame-src https://drive.google.com`), and a 60 req/min IP `Map` limiter (`429`).
+- **Validation & Sanitization:** Enforces Zod schemas (`400`) on API payloads and runs regex prompt-injection cleanup on chat messages and history before Groq inference.
+
+## Caching & Data Freshness Strategy
+
+Each surface matches its staleness tolerance to a distinct rendering tier-avoiding unnecessary GraphQL load while keeping interactive chat real-time.
+
+![Caching and data freshness strategy](/projects/caching.svg)
+
+- **Static & ISR:** MDX routes compile at build time via `next-mdx-remote/rsc`; `GET /api/github` caches GraphQL contributions with `revalidate: 3600` and `stale-while-revalidate=86400`.
+- **RSC & Uncached SSE:** `lib/leetcode.ts` normalizes server-side stats for the SVG donut chart, while `POST /api/chat` streams uncached responses.
+
+## UI Engineering, Motion & Accessibility
+
+- **App-Like Navigation:** `next-view-transitions` wraps page transitions with a guarded `document.startViewTransition` fallback, paired with a singleton `LenisProvider` handling smooth scrolling physics (`autoRaf`, `smoothWheel`).
+- **Reduced-Motion & Input Polish:** Scroll-triggered `Reveal` components via `framer-motion` respect `prefers-reduced-motion`. Interactive chart legends use `role="button"` and `aria-pressed`, the chat drawer supports arrow-key repositioning, and mobile interactions trigger `navigator.vibrate()` haptics.
+- **Consistent Surface System:** Built with Tailwind CSS 4, `next-themes`, and Shadcn/Radix primitives using unified frosted-glass tokens (`bg-white/80 backdrop-blur-sm` / `dark:bg-black/60`).
+
+## Error Resilience & Graceful Degradation
+
+External APIs and environment configs fail-the UI shouldn't:
+
+- **Silent Analytics Degradation:** Missing `NEXT_PUBLIC_UMAMI_*` variables omit the tracking script entirely with zero runtime errors.
+- **Fallback Cards:** Upstream failures in GitHub or LeetCode GraphQL queries degrade gracefully into styled glass fallback states rather than crashing the landing page.
+- **Isolated Credential Verification:** Includes a standalone CLI script (`npx tsx src/validate/testTelegram.ts`) to isolate Telegram Bot API misconfigurations from application code.
+- **Strict Secret Hygiene:** Only `NEXT_PUBLIC_UMAMI_*` variables are exposed to the browser; missing server secrets fail loudly with scoped `500` responses.
+
+## Roadmap & Future Iterations
+
+- **Automated MDX Asset Optimization:** Pipeline diagram SVGs and Open Graph images dynamically via `next/og` per case study route.
+- **Evaluation Harness for AI Chat:** Add a lightweight regression suite testing prompt-injection defenses and retrieval accuracy whenever resume or project MDX files are updated.

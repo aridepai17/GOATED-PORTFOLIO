@@ -1,37 +1,85 @@
 ---
 title: "SELECTRA"
 shortTitle: "SELECTRA"
-about: "An AI-powered ATS resume analyzer that evaluates resumes against job descriptions with actionable feedback."
-description: "Built and deployed an AI-powered ATS resume analysis web application using React Router v7, TypeScript, Tailwind CSS, PDF.js, Zustand, and Puter.js cloud storage. Parses uploaded PDF resumes client-side, scores them against target job descriptions, and delivers structured feedback to help candidates optimize for automated screening."
+about: "An AI-powered ATS resume optimization platform that performs client-side PDF rasterization and LLM-driven keyword analysis to improve job application success rates."
+description: "An AI-powered ATS resume optimization platform that performs client-side PDF rasterization and LLM-driven keyword analysis to improve job application success rates."
 image: "/projects/selectra.png"
 stack:
-    - "React Router v7"
+    - "React"
     - "TypeScript"
     - "Tailwind CSS"
+    - "OpenAI"
     - "PDF.js"
     - "Zustand"
+    - "Vite"
+    - "React Router"
     - "Puter.js"
-github: ""
-live: ""
+github: "https://github.com/aridepai17/SELECTRA"
+live: "https://selectraresume.vercel.app"
 timeline: "September 2025"
-role: "Solo Developer"
+role: "Full Stack & AI Engineer"
 team: "Solo"
 status: "Working"
 isPublished: true
 date: "2025-09-01"
 ---
 
-## Overview
+## The Problem Space
 
-**SELECTRA** is an AI-powered ATS resume analyzer designed to help job seekers understand how their resumes hold up against automated tracking systems before hitting submit. It replaces guesswork with structured, section-by-section feedback and clear alignment checks against a target role.
+Modern recruitment relies heavily on Applicant Tracking Systems (ATS) to filter candidates. Unfortunately, highly qualified engineers are frequently auto-rejected not for a lack of skill, but due to poor resume parsing, formatting errors, or missing semantic keywords.
 
-## Key Features
+Job seekers needed a tool that didn't just passively "score" their resume, but actively simulated an ATS parser and provided actionable, context-aware feedback based on specific job descriptions. **SELECTRA** was architected to bridge this gap.
 
-- **Client-Side PDF Parsing:** Uses PDF.js to extract and preview resume content directly in the browser, keeping the upload-to-analysis workflow fast and responsive.
-- **AI-Powered ATS Scoring:** Evaluates resumes for formatting clarity, keyword alignment, and overall role fit, surfacing concrete areas to tighten or expand.
-- **Cloud Storage Integration:** Powered by Puter.js for lightweight authentication and cloud storage of uploaded resumes and analysis history without spinning up heavy backend boilerplate.
-- **State & UI Architecture:** Built with React Router v7, Zustand, and Tailwind CSS for clean state transitions, crisp hierarchy, and smooth navigation across results.
+## Core Features & UX
 
-## Engineering Focus
+SELECTRA is designed to be frictionless. By eliminating the need for user authentication just to analyze a document, the time-to-value is reduced to seconds.
 
-The goal was to combine reliable document parsing with practical AI evaluation in a fast, minimalist interface—turning dense resume review criteria into an immediate, actionable workflow.
+- **AI-Powered Analysis:** Generates deterministic, strictly structured feedback based on the user's target job title and specific job description.
+- **Smart File Processing:** Features a drag-and-drop interface supporting multiple file formats, instantly converting PDFs to high-quality PNGs for visual preview.
+- **Actionable Reporting:** Breaks down the LLM inference into a comprehensive UI, highlighting exact missing keywords and formatting bottlenecks.
+- **Edge Persistence:** Integrates a secure Key-Value cloud storage system, allowing users to save and revisit their analysis results without a traditional backend.
+
+## Architectural Deep Dive
+
+SELECTRA is built as a highly responsive Single Page Application (SPA) designed around a client-first architecture. Heavy rasterization runs in the browser to keep the UI snappy and avoid server-side file handling, but uploaded files and extracted resume text are still sent to Puter for cloud storage and LLM evaluation, so privacy and upload latency are bounded by that round trip rather than being fully local.
+
+The application pipeline is broken into three distinct engineering phases:
+
+### 1. Client-Side Rasterization via Web Workers
+
+Sending multi-megabyte PDFs to a Node.js backend for parsing introduces network latency, server costs, and privacy concerns.
+
+Instead, SELECTRA utilizes `pdf.js` alongside Web Workers (`pdf.worker.min.js`). The application extracts the raw text stream and generates high-fidelity PNG rasterizations entirely on a background thread. This keeps the main React UI thread completely unblocked and running at 60fps during the computationally expensive canvas rendering phase.
+
+### 2. Deterministic LLM Inference
+
+Integrating with the OpenAI API required strict prompt engineering to ensure the UI received actionable data rather than raw text blocks.
+
+The LLM is configured to act as a strict JSON parser. It evaluates the candidate's extracted text against the target job description, calculates a deterministic match score, and returns categorized arrays of "Found" and "Missing" keywords. The frontend instantly maps this JSON payload to the `ScoreGauge` and `Accordion` UI components.
+
+### 3. Decoupled State Management
+
+Managing the lifecycle of a resume - from file selection, to local parsing, to API polling, to rendering the final dashboard - requires a robust state machine.
+
+To avoid prop-drilling and unnecessary React Context re-renders, SELECTRA utilizes **Zustand**. Specific UI components subscribe only to the atomic state slices they care about, ensuring the interface remains highly responsive during complex asynchronous data mutations.
+
+## System Architecture
+
+SELECTRA follows a clean, modular client-first architecture that keeps the Vite-powered React frontend lightweight and serverless. UI components focus on presentation while atomic state slices handle data flow. The diagram below maps the core structure:
+
+![SELECTRA system architecture](/projects/selectra-architecture.svg)
+
+## Performance & Delivery
+
+A core requirement for SELECTRA was to maintain exceptional web performance metrics. The application was rigorously audited, achieving near-perfect Lighthouse scores across all categories.
+
+- Performance: 95/100 - Excellent
+- Accessibility: 98/100 - Excellent
+- Best Practices: 92/100 - Good
+- SEO: 100/100 - Perfect
+
+> **Note on Optimization:** These metrics were achieved through aggressive code-splitting via Vite, deferring the loading of heavy PDF rendering libraries until the exact moment a user interacts with the `FileUploader`, and strictly adhering to semantic HTML accessibility standards.
+
+## Looking Forward
+
+SELECTRA successfully demonstrates how combining edge-computing principles with powerful LLM inference can create a highly scalable, zero-backend SaaS tool. Future iterations will focus on implementing local, browser-based LLM models via WebGPU to remove the OpenAI dependency entirely, further decreasing latency and operating costs.

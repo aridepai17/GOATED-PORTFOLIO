@@ -16,7 +16,15 @@ const directory = path.join(process.cwd(), "src/data/projects");
 const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Add each reviewed deployment hostname here, without a scheme or path.
-const approvedHosts = new Set(["github.com"]);
+const approvedHosts = new Set([
+    "github.com",
+    "worldcuporacle-eight.vercel.app",
+    "roomify-virid-three.vercel.app",
+    "selectraresume.vercel.app",
+    "servdai.vercel.app",
+    "advaithrpai.tech",
+    "averocodebase.vercel.app",
+]);
 
 async function validateImage(image: string): Promise<void> {
     const root = path.join(process.cwd(), "public", "projects");
