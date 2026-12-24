@@ -1,0 +1,139 @@
+---
+title: "AVERO"
+shortTitle: "AVERO"
+about: "Turn any public GitHub repository into an accurate dependency map built from real parsed imports - see how files connect, what depends on what, and what breaks when something changes."
+description: "Turn any public GitHub repository into an accurate dependency map built from real parsed imports - see how files connect, what depends on what, and what breaks when something changes."
+image: "/projects/avero.png"
+stack:
+    - "Next.js"
+    - "React"
+    - "TypeScript"
+    - "Tailwind CSS"
+    - "Clerk"
+    - "Supabase"
+    - "Groq"
+github: "https://github.com/aridepai17/AVERO"
+live: "https://averocodebase.vercel.app"
+timeline: "December 2026"
+role: "Full-Stack Engineer"
+team: "Solo"
+status: "Working"
+isPublished: true
+date: "2026-12-01"
+---
+
+## What is Avero?
+
+**AVERO** turns a public GitHub repository into an explorable dependency map. Sign in, paste a repository URL, and Avero parses every TypeScript and JavaScript file, resolves every import, re-export, dynamic import, and `require()`, then renders folders as boxes and imports as lines between them.
+
+Open a folder into its files. Select a file and see what it imports, what imports it, and what breaks two levels out if it changes. Ask the repository a question and watch it look the answer up from the real parsed graph.
+
+**The problem:** Codebases now routinely contain code nobody on the team has read. An agent wrote it, someone confirmed it worked, it shipped - but structure accumulates that nobody chose. Files importing through three layers of re-exports. A utility forty files depend on. A module nothing has referenced in months. Answering "what depends on this file" today means reading imports one file at a time, which stops working at around thirty files and stops being attempted past a hundred.
+
+**The solution:** Avero parses the code and draws the shape. Every box and every line comes from really parsing the code - the AI explains and labels, it never decides what is connected.
+
+![Avero architecture overview](/projects/averoarchitecture.svg)
+
+## Core Principles
+
+### Every box and every line comes from really parsing the code
+
+The AI may explain and label. It may never decide that two files are connected, and it may never walk the graph when arithmetic can do it instead. A dependency graph that is ninety percent right is worse than no graph, because there's no way to tell which ten percent is wrong.
+
+### The parser is standalone
+
+It takes a directory path and returns files, edges, and a coverage report. It does not know the web framework exists, does not know the database exists, and must run from a plain script with nothing else running. Framework knowledge lives in adapters - `if (framework === ...)` inside parsing code means the layering has failed.
+
+### Graph calculations are pure functions
+
+Over a list of files and a list of edges. No data fetching inside them, nothing to mock in order to check them.
+
+### Row-level security is on by default
+
+Every table in Supabase has RLS enabled. A table with security enabled and no policy yet returns nothing (visible). A table where someone forgot to enable it returns everything silently.
+
+### Every AI call is traced and cached
+
+With the cache read inside the traced function, so a cache hit appears as a recorded run containing no model call. That's what makes the cache verifiable rather than assumed.
+
+### It explains, it does not review
+
+No scores, grades, severity badges, or "issues found". Once there's a number, people argue with the number instead of reading the map.
+
+## Key Features
+
+### Dependency Mapping
+
+- **Real parse, real edges**: Every connection resolved from syntax, not guessed by an AI model
+- **Folders as boxes**: Collapse and expand directories into readable nodes
+- **Fan-in / fan-out**: See how many files depend on each file, and how many each file depends on
+- **Blast radius**: Follow dependency chains two levels out from any selection
+- **Coverage reporting**: How much of the repository was parsed, and exactly why the rest was skipped
+
+### Framework Adapters
+
+- **Next.js**: Pages, API routes, server actions, layouts, loading/error UI, middleware, metadata
+- **NestJS**: Controllers, resolvers, gateways, services, modules, entities, DTOs, repositories, middleware, guards, interceptors, pipes, filters
+- **Express**: Routers, controllers, services, models, middleware
+- **Docusaurus**: Pages, React components, theme overrides
+- **React**: Components, hooks
+- **Pluggable**: Framework knowledge lives in adapters, never in the parser
+
+### AI Explanations
+
+- **File explanations**: What a file does and what part it plays between its dependencies and dependents
+- **Folder explanations**: What kind of code lives in a folder and how it connects outward
+- **File labeling**: AI labels files no convention identified, choosing from a fixed taxonomy
+- **Ask panel**: Ask the repository a question; the agent looks facts up in the parsed graph rather than recalling them
+- **Traced and cached**: Every AI call is traced through LangSmith and cached - cache hits show as runs with no model call
+
+### Organizations & Teams
+
+- **Sign-in with GitHub, Google, or email** via Clerk
+- **Organizations**: Every analysis belongs to an organization; invite teammates into one
+- **Row-level security**: Supabase Postgres RLS enforces organization isolation - rows belong to an organization and nothing leaks across them
+- **Public repositories only**: No tokens stored, no private repo access
+
+![Repository analysis pipeline](/projects/repoanalysis.svg)
+
+## Performance & Limits
+
+- **Archive size cap**: 100 MB download, 500 MB extracted, 50,000 entries maximum
+- **Stale run recovery**: Runs older than 5 minutes are marked stale and can be restarted
+- **Ask rate limits**: 6 fresh questions per minute, 30 per day per user (cached answers unlimited)
+- **Chunked storage**: Files, edges, roles, and routes written in bounded database chunks
+
+## Technology Stack
+
+![Avero tech stack](/projects/averotechstack.svg)
+
+## Architecture
+
+### Ask Panel Data Flow
+
+User asks a question → cache check (SHA-256 of analysis + selection + message) → rate limit (6/min, 30/day per user) → graph lookup (reachability, fan-in/out, route resolution) → Groq AI explains from real neighbours only → answer with lookup steps shown.
+
+![Ask panel data flow](/projects/dataflow.svg)
+
+### Auth & Organization Model
+
+Every analysis belongs to an organization. Invite teammates via Clerk. Row-level security ensures you only see your own organization's analyses.
+
+![Auth & organization isolation](/projects/authandorgisolation.svg)
+
+## Project Structure
+
+```
+avero/
+├── app/                          # Next.js App Router
+├── components/                   # React components
+├── lib/                          # Core libraries (parser, ai, graph, pipeline)
+├── scripts/                      # Utility scripts
+├── supabase/migrations/          # Database migrations
+├── docs/                         # Design documents
+└── public/pictures/              # Screenshots
+```
+
+## Parser Details
+
+![Avero parser details](/projects/averoparserdetails.svg)
