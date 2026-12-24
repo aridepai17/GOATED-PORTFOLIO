@@ -49,8 +49,8 @@ function groupMovies(covers: Map<string, `/movies/${string}`>) {
     const shelves = new Map<string, { label: string; items: Movie[] }>();
     for (const movie of movies) {
         const title = movie.title.trim();
-        const label = movie.category?.trim();
-        if (!title || !label) continue;
+        if (!title) continue;
+        const label = movie.category?.trim() || "Uncategorized";
         const key = label.toLowerCase();
         const shelf = shelves.get(key);
         const item: Movie = {
@@ -122,9 +122,9 @@ export default async function MoviesPage() {
                                                         </div>
                                                     )}
                                                 </div>
-                                                <h2 className="mt-3 font-semibold wrap-anywhere">
+                                                <h3 className="mt-3 font-semibold wrap-anywhere">
                                                     {title}
-                                                </h2>
+                                                </h3>
                                             </li>
                                         )
                                     )}

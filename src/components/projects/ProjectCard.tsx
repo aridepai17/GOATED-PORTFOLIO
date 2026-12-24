@@ -13,10 +13,20 @@ function Preview({ project }: { project: Project }) {
     const router = useRouter();
     const { imgUrl, shortTitle, githubLink, live } = project;
     const handleClick = () => router.push(`/projects/${project.slug}`);
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleClick();
+        }
+    };
     return (
         <div
-            className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900"
+            className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none dark:border-neutral-800 dark:bg-neutral-900"
             onClick={handleClick}
+            onKeyDown={handleKeyDown}
+            role="link"
+            aria-label={`Open ${shortTitle} project details`}
+            tabIndex={0}
         >
             <Image
                 fill

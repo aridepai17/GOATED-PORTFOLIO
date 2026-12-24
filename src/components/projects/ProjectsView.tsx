@@ -38,14 +38,24 @@ function ProjectRow({
     const { slug, imgUrl, shortTitle, description, tool, githubLink, live } =
         project;
     const handleClick = () => router.push(`/projects/${slug}`);
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleClick();
+        }
+    };
     return (
         <article
             aria-labelledby={`row-${slug}`}
             className="group hover:bg-muted/30 flex min-w-0 flex-col gap-3 rounded-xl transition-colors sm:flex-row sm:items-center sm:p-4 md:gap-4 md:p-3"
         >
             <div
-                className="bg-muted relative hidden aspect-video w-40 shrink-0 cursor-pointer overflow-hidden rounded-lg sm:block"
+                className="bg-muted relative hidden aspect-video w-40 shrink-0 cursor-pointer overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none sm:block"
                 onClick={handleClick}
+                onKeyDown={handleKeyDown}
+                role="link"
+                aria-label={`Open ${shortTitle} project details`}
+                tabIndex={0}
             >
                 <Image
                     src={imgUrl}
