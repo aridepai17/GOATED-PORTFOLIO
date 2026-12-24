@@ -14,6 +14,7 @@ function Preview({ project }: { project: Project }) {
     const { imgUrl, shortTitle, githubLink, live } = project;
     const handleClick = () => router.push(`/projects/${project.slug}`);
     const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             handleClick();
