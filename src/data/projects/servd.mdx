@@ -64,7 +64,7 @@ The backend relies on structured Strapi 5 content types mapped directly to Postg
 
 Servd was engineered from the ground up to withstand production traffic spikes and defend against scraper bots:
 
-- **Arcjet Token Bucket WAF:** Enforces granular limits-capping free-tier users at 10 pantry scans per month while provisioning up to 1,000 requests per day for Pro subscribers.
+- **Arcjet Token Bucket WAF:** Enforces granular limits, capping free-tier users at 10 pantry scans per month while provisioning up to 1,000 requests per day for Pro subscribers.
 - **Zero-Trust Token Isolation:** Strapi administrative API tokens remain locked on the server tier and are never exposed to the client browser bundle.
 - **Input Sanitization:** All payload parameters undergo strict server-side schema validation prior to database execution.
 

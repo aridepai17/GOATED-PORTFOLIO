@@ -311,9 +311,7 @@ html.theme-transition::view-transition-new(root) {
     margin-block: 2.5rem;
 }
 .project-content table {
-    display: block;
     width: 100%;
-    overflow-x: auto;
     border-collapse: collapse;
     font-size: 0.9rem;
 }
