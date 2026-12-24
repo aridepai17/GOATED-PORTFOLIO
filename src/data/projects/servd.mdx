@@ -1,42 +1,91 @@
 ---
 title: "SERVD"
 shortTitle: "SERVD"
-about: "A full-stack AI kitchen assistant integrating multimodal vision, fast LLM inference, and recipe discovery."
-description: "Built and deployed a full-stack AI kitchen assistant powered by Google Gemini Vision AI, Groq, TheMealDB, Strapi, PostgreSQL, Clerk, Razorpay, and Arcjet. Enables users to scan ingredients, generate tailored meal ideas, and browse recipes with secure authentication, payments, and API protection."
+about: "An AI-powered culinary and pantry management platform featuring multi-modal computer vision, secure subscription billing, and real-time edge security."
+description: "An AI-powered culinary and pantry management platform featuring multi-modal computer vision, secure subscription billing, and real-time edge security."
 image: "/projects/servd.png"
 stack:
     - "Next.js"
-    - "TypeScript"
+    - "React"
     - "Tailwind CSS"
-    - "Google Gemini Vision AI"
-    - "Groq"
-    - "TheMealDB"
     - "Strapi"
     - "PostgreSQL"
+    - "Groq"
+    - "Google Gemini"
     - "Clerk"
     - "Razorpay"
     - "Arcjet"
-github: ""
-live: ""
+github: "https://github.com/aridepai17/SERVD"
+live: "https://servdai.vercel.app"
 timeline: "February 2026"
-role: "Solo Developer"
+role: "Full-Stack & AI Systems Engineer"
 team: "Solo"
 status: "Working"
 isPublished: true
 date: "2026-02-01"
 ---
 
-## Overview
+## The Culinary Logistics Challenge
 
-**SERVD** is a full-stack AI kitchen assistant built to take the friction out of deciding what to cook. By pairing multimodal ingredient recognition with fast LLM inference and external recipe data, it turns whatever is already on hand into structured, actionable meal suggestions.
+According to the USDA, approximately 30% to 40% of the food supply in the United States goes to waste, driven largely by poor meal planning and an inability to dynamically track and utilize perishable pantry ingredients.
 
-## Key Features
+Home cooks face significant friction when trying to minimize waste: manual inventory logging is tedious, and bridging the gap between random leftover ingredients and a coherent, delicious recipe requires cognitive overhead. **Servd** was engineered to solve this by transforming raw kitchen inventory into structured, context-aware culinary assets using multi-modal AI computer vision and robust inventory management.
 
-- **Multimodal Ingredient Detection:** Uses Google Gemini Vision AI to identify ingredients from uploaded photos, reducing manual entry when planning meals.
-- **Fast AI Recipe Generation:** Leverages Groq for low-latency text generation alongside TheMealDB API to surface practical, easy-to-follow recipe ideas.
-- **Headless CMS & Database:** Powered by Strapi and PostgreSQL to manage application data, recipes, and user-facing content cleanly.
-- **Auth, Payments & Security:** Integrates Clerk for authentication, Razorpay for payment handling, and Arcjet for rate limiting and API protection.
+## System Architecture & Decoupled Topology
 
-## Engineering Focus
+Servd implements a resilient, decoupled full-stack architecture that strictly isolates the presentation and client-side routing layer from content management and database persistence. Next.js API Routes sit between the React frontend and the Strapi backend, with Groq AI handling multi-modal vision and recipe generation.
 
-The goal was to ship a production-ready full-stack AI product that goes beyond a simple wrapper—combining vision AI, structured data management, authentication, billing, and edge protection into one cohesive workflow.
+![Servd system architecture](/projects/servd-architecture.svg)
+
+## Intelligent Pantry & Multi-Modal AI Pipeline
+
+Processing user-generated images through large language models introduces risks regarding compute exhaustion and unstructured payloads. Servd addresses this via an optimized pipeline:
+
+![Servd intelligent pantry pipeline](/projects/servdpipeline.svg)
+
+- **Smart Pantry Scanning:** Automatically parses refrigerator and pantry snapshots using Google Gemini Vision to extract ingredient arrays.
+- **Context-Aware Synthesis:** Dynamically cross-references scanned inventories with user dietary preferences, skill levels, and missing component metrics.
+
+## Secure Monetization & Webhook Verification
+
+To guarantee robust monetization without relying on client-side state assertions, subscription lifecycle upgrades follow a rigorous server-to-server validation protocol:
+
+![Servd monetization & webhook flow](/projects/servdmonetization.svg)
+
+## Data Schema & Relational Design
+
+The backend relies on structured Strapi 5 content types mapped directly to PostgreSQL for ACID-compliant persistence:
+
+- **Recipes Collection:** Stores dynamic instruction sets, ingredients, category classifications, and Unsplash visual asset references.
+- **Pantry Items Collection:** Relational user items tracking quantities, expiration timelines, and real-time cloud sync states.
+- **Saved Recipes:** Junction collection handling user bookmarking and personal digital cookbook collections.
+- **User Records:** Centralized user profile metrics storing subscription tiers and rate-limit counters.
+
+## Edge Defense, Rate Limiting & WAF
+
+Servd was engineered from the ground up to withstand production traffic spikes and defend against scraper bots:
+
+- **Arcjet Token Bucket WAF:** Enforces granular limits-capping free-tier users at 10 pantry scans per month while provisioning up to 1,000 requests per day for Pro subscribers.
+- **Zero-Trust Token Isolation:** Strapi administrative API tokens remain locked on the server tier and are never exposed to the client browser bundle.
+- **Input Sanitization:** All payload parameters undergo strict server-side schema validation prior to database execution.
+
+## Monorepository Topology
+
+The repository is structured to cleanly separate Next.js server actions and application routes from the underlying Strapi headless CMS microservice:
+
+![Servd folder structure](/projects/servdfolder.svg)
+
+## Performance, Error Resilience & Observability
+
+- **Edge Caching:** Static and dynamic assets are optimized via Next.js 15 edge caching strategies to ensure sub-second First Contentful Paint (FCP).
+- **Graceful Error Boundaries:** API failures during AI inference or payment gateways fail safely with contextual toast feedback via Sonner, preventing unhandled promise rejections.
+- **Zero-Latency Mutations:** React Server Actions handle atomic updates with optimistic UI rendering where applicable.
+
+## Scalability Roadmap & Future Vision
+
+Servd successfully proves how multi-modal AI can be embedded into consumer applications to streamline daily logistical tasks. Planned roadmap milestones include:
+
+- **Automated Weekly Meal Planning:** Dynamic calendar scheduling mapped against expiring pantry inventory.
+- **Instant Grocery List Generation:** One-click automated shopping cart fulfillment for missing recipe components.
+- **Voice-Activated Kitchen Assistant:** Hands-free voice commands for real-time step navigation.
+- **Nutritional Macro Tracking:** Integrated calorie and macronutrient breakdown per generated serving.

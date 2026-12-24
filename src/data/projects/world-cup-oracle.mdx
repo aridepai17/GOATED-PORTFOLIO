@@ -1,35 +1,79 @@
 ---
 title: "WORLD CUP ORACLE"
 shortTitle: "WORLD CUP ORACLE"
-about: "A data-driven match forecasting and tournament simulation web app for World Cup fixtures."
-description: "Built an interactive World Cup prediction and simulation web application that models match probabilities, group-stage standings, and knockout brackets. Designed with a clean, high-contrast interface and structured data flows for comparing scenarios and tracking tournament outcomes."
+about: "A full-stack sports analytics platform for the 2026 FIFA World Cup featuring historical Elo ratings, Poisson-based match modeling, and Monte Carlo simulations."
+description: "A full-stack sports analytics platform for the 2026 FIFA World Cup featuring historical Elo ratings, Poisson-based match modeling, and Monte Carlo simulations."
 image: "/projects/worldcuporacle.png"
 stack:
-    - "Next.js"
+    - "React"
     - "TypeScript"
     - "Tailwind CSS"
-    - "Python"
-github: ""
-live: ""
+    - "Express"
+    - "Zod"
+    - "Recharts"
+github: "https://github.com/aridepai17/worldcuporacle"
+live: "https://worldcuporacle-eight.vercel.app"
 timeline: "July 2026"
-role: "Solo Developer"
+role: "Full-Stack Engineer"
 team: "Solo"
 status: "Working"
 isPublished: true
 date: "2026-07-01"
 ---
 
-## Overview
+## Overview & System Architecture
 
-**WORLD CUP ORACLE** is a tournament forecasting and scenario-exploration application built to turn historical form, team ratings, and fixture matchups into digestible probabilities. Instead of static bracket graphics, it focuses on transparent comparisons, bracket progression, and interactive what-if checks.
+World Cup Oracle is a full-stack sports analytics platform built for the 2026 FIFA World Cup. It integrates historical Elo ratings, a Poisson-based match model, and 10,000-seeded Monte Carlo simulations to predict tournament outcomes, simulate head-to-head matchups, and visualize title probabilities across all 48 qualified nations.
 
-## Key Features
+The platform is structured as a monorepo utilizing pnpm workspaces, featuring an Express 5 REST API backend `artifacts/api-server` and a React 19 / Vite 7 frontend `artifacts/worldcuporacle`. End-to-end type safety is maintained via an OpenAPI specification and Orval-generated React Query clients.
 
-- **Match & Bracket Modeling:** Generates win/draw/loss probabilities and projects knockout paths so users can inspect how upsets shift the tournament tree.
-- **Group & Standings Views:** Tracks group-stage tables, tie-breaker dynamics, and qualification odds in a compact, scannable layout.
-- **Scenario Comparison:** Lets visitors test alternate outcomes and compare projected contenders side by side without clutter.
-- **High-Contrast UI:** Styled with Tailwind CSS for fast scanning across desktop and mobile screens during matchdays.
+![World Cup Oracle architecture](/projects/worldcuporacle-architecture.svg)
 
-## Engineering Focus
+## Core Features & Analytics
 
-The goal was to pair statistical modeling with an intuitive sports-analytics presentation—making probability outputs, bracket dependencies, and edge cases immediately legible.
+- **Tournament Predictions**: Runs 10,000 seeded Monte Carlo simulations of the complete 2026 tournament bracket, spanning the Group Stage, Round of 32, Round of 16, Quarterfinals, Semifinals, and Final. Calculates title probabilities, pre-tournament baselines, group win probabilities across all 12 groups (A-L), final appearance likelihoods, and elimination tracking.
+- **Head-to-Head Simulator**: Delivers instant match projections for any two selected teams. Derives win, draw, and loss probabilities from an analytical double-Poisson scoreline matrix ranging from 0-0 through 9-9. Computes expected goals (xG) from pre-tournament Elo ratings and identifies the most likely exact scoreline based on Poisson distribution maxima.
+- **Tournament Log**: Includes a complete 104-match bracket featuring actual results from the 2026 World Cup. Ordered chronologically from June 11 through July 19, 2026, it tracks match status indicators and verified outcomes for all fixtures, including the Final and Third Place Playoff.
+- **Historical Data Integration**: Pre-tournament Elo ratings are computed from a corpus of over 49,500 historical international matches spanning from 1872 to 2026. Incorporates time-decay recency weighting and tournament-strength scaling (World Cup: 60, continental championships: 50, qualifiers: 40, friendlies: 20).
+
+## Quantitative Methodology & Mathematical Rigor
+
+### 1. Dynamic Elo Rating System
+
+Pre-tournament ratings are derived from a corpus of over 49,500 international matches spanning from 1872 to 2026. Rather than a static implementation, the rating engine incorporates time-decay recency weighting and tournament-strength scaling:
+
+- **Recency Decay Multiplier**: `1.0×` for matches within the last 8 years, `0.85×` within 20 years, and `0.7×` beyond.
+- **Goal Difference Scaling**: Amplifies K-factors based on margin of victory (`1.0×` for 1-goal, `1.5×` for 2-goal, and `1.75×+` for dominant 3+ goal margins).
+- **Venue Adjustment**: Applies a `+100` Elo home-advantage scalar for non-neutral fixtures.
+- **Baseline Floor**: Establishes a standard 1500 rating floor for federations with sparse historical data.
+
+### 2. Double-Poisson Match & Expected Goals (λ) Model
+
+Match outcomes are modeled as independent Poisson distributions for each competitor's scoring rate:
+
+P(A scores a, B scores b) = Poisson(a, λ_A) × Poisson(b, λ_B)
+
+The expected goals parameter (λ) representing offensive output is dynamically computed from the historical Elo rating differential:
+
+λ_A = 1.3 × 10 ^ ((Elo_A - Elo_B) / 800)
+
+λ_B = 1.3 × 10 ^ ((Elo_B - Elo_A) / 800)
+
+> **System Constraint & Clamping:** To prevent extreme outliers from breaking matrix evaluations, both lambdas are strictly clamped to the operational range `[0.15, 5.0]`. The engine evaluates every discrete scoreline combination from `0-0` to `9-9` to compute win, draw, and loss probabilities.
+
+### 3. Seeded Monte Carlo Simulation Engine
+
+Tournament title probabilities are computed by executing 10,000 parallel simulations of the complete 104-match 2026 bracket:
+
+1. **Group Stage Execution:** Replays all 72 group fixtures using stochastic sampling governed by the Poisson scoreline matrix.
+2. **Bracket Progression:** Automatically advances group leaders, runners-up, and the 8 highest-performing third-place qualifiers into the Round of 32 single-elimination tree.
+3. **Deterministic Seed Control:** Integrates a custom `mulberry32` pseudo-random number generator (PRNG) initialized via `RNG_SEED + simulation_index`, guaranteeing identical, reproducible simulation states across server restarts and container re-deployments.
+
+## Verified 2026 Tournament Results
+
+The system records verified match data for the 2026 World Cup lifecycle:
+
+- **Group & Knockout Stages**: Incorporates 72 group-stage matches, 16 Round of 32 matches, 8 Round of 16 matches, and 4 Quarterfinal matches.
+- **Semifinals**: France 0-2 Spain, England 1-2 Argentina.
+- **Third Place Playoff**: England 6-4 France.
+- **Final**: Spain 1-0 Argentina.

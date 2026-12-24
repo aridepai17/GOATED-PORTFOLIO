@@ -1,34 +1,76 @@
 ---
 title: "SIGNALIST"
 shortTitle: "SIGNALIST"
-about: "A real-time stock market tracking and analytics platform with watchlists, price alerts, and interactive charts."
-description: "Built a full-stack stock market tracking and analytics web application designed for monitoring live market movements, managing custom watchlists, and receiving timely alerts. Focused on fast data rendering, clear visual hierarchy, and a high-contrast dark-mode interface."
+about: "A real-time stock market intelligence platform integrating live financial data, dynamic watchlists, and asynchronous AI-driven market summaries."
+description: "A real-time stock market intelligence platform integrating live financial data, dynamic watchlists, and asynchronous AI-driven market summaries."
 image: "/projects/signalist.png"
 stack:
     - "Next.js"
     - "TypeScript"
     - "Tailwind CSS"
-github: ""
+    - "MongoDB Atlas"
+    - "Google Gemini"
+    - "Inngest"
+    - "Finnhub API"
+    - "TradingView"
+github: "https://github.com/aridepai17/SIGNALIST"
 live: ""
 timeline: "January 2026"
-role: "Solo Developer"
+role: "Full-Stack AI Engineer"
 team: "Solo"
 status: "Working"
 isPublished: true
 date: "2026-01-28"
 ---
 
-## Overview
+## The Market Intelligence Challenge
 
-**SIGNALIST** is a web application built to help users monitor stock market activity, track favorite tickers, and stay ahead of price movements without cluttered terminal interfaces. It pairs crisp data presentation with streamlined watchlist and alert workflows.
+Retail investors often suffer from platform fatigue-juggling multiple browser tabs across brokerages, news aggregators, and charting tools just to maintain a pulse on their portfolio. Furthermore, the sheer volume of daily financial news makes it nearly impossible for passive investors to extract actionable insights without dedicating hours to research.
 
-## Key Features
+**Signalist** was engineered to solve this fragmentation. By unifying institutional-grade charting, real-time market data, and deterministic AI summarization into a single, cohesive dashboard, the platform acts as a personalized quantitative assistant for both active day traders and passive investors.
 
-- **Live Market Tracking:** Surfaces real-time price updates, percentage shifts, and ticker snapshots in a clean, scannable layout.
-- **Custom Watchlists & Alerts:** Lets users organize tracked stocks and stay informed when key price levels or notable movements occur.
-- **Interactive Data Visualization:** Uses responsive charts and clear metric cards to make historical trends and daily performance easy to read.
-- **High-Contrast Dark UI:** Built with Tailwind CSS in a minimalist, dark-mode-first aesthetic designed for prolonged reading and quick scanning.
+## Core Platform Architecture
 
-## Engineering Focus
+Signalist is built on a highly decoupled, serverless architecture that optimizes for rapid data ingestion, seamless UI reactivity, and fault-tolerant background processing.
 
-The goal was to combine responsive frontend performance with clear information architecture—turning dense financial feeds into a calm, fast, and intuitive tracking experience.
+![Signalist system architecture](/projects/signalist-architecture.svg)
+
+### 1. High-Frequency Data Ingestion & Caching
+
+Financial APIs are strictly rate-limited and expensive. Signalist implements a multi-tiered caching strategy to ensure zero-latency responses while protecting upstream API quotas:
+
+- **Search & Discovery:** Debounced `Cmd+K` command palette queries are cached for 30 minutes. Empty states instantly load a pre-cached array of 80+ global blue-chip equities.
+- **Financial Profiles:** Market capitalization, P/E ratios, and company fundamentals are cached on a 1-hour Time-To-Live (TTL).
+- **Real-Time Quotes:** Watchlist pricing and daily percentage changes operate on a strict 60-second TTL to maintain accuracy without exhausting limits.
+
+### 2. Client-Side TradingView Integration
+
+Each stock detail page dynamically mounts six distinct TradingView widgets (Advanced Candlesticks, Technical Analysis, Baseline performance, etc.). By abstracting the script injection into custom React hooks, the application maintains strict separation between Next.js Server Components and heavy client-side canvas rendering, ensuring optimal core web vitals.
+
+## Asynchronous AI Orchestration (The Engine)
+
+The standout engineering achievement within Signalist is its automated, personalized notification engine. Instead of relying on manual triggers, the platform uses **Inngest** to manage resilient, distributed background jobs.
+
+### The Daily Market Synthesis Pipeline
+
+Every day at 12:00 PM UTC, an automated CRON job triggers a complex, multi-step data pipeline for every registered user:
+
+1. **State Hydration:** Fetches the user's customized risk profile, investment goals, and localized industry preferences from MongoDB.
+2. **Portfolio Aggregation:** Retrieves the exact array of ticker symbols currently tracked in the user's personalized watchlist.
+3. **Data Fetching:** Pulls the latest, raw company-specific news articles via the Finnhub API for those exact symbols.
+4. **AI Transformation:** Injects the raw news payloads and user profile data into a highly tuned Google Gemini 2.5 Flash context window. The LLM is instructed to generate a concise, actionable summary formatted in strict HTML (Top Movers, Sector Impact, Bottom Line).
+5. **Delivery:** The synthesized HTML is routed through Nodemailer via secure SMTP directly to the user's inbox.
+
+## Security & Identity Management
+
+- **Session-Based Auth:** Migrated away from standard JWTs to utilize **Better Auth**, implementing secure, database-backed session management via MongoDB.
+- **Protected Routing:** Next.js Middleware intercepts all route changes, redirecting unauthenticated traffic to the onboarding flow and bypassing restricted endpoints.
+- **Secure Environment:** All Gemini inference prompts, Finnhub keys, and SMTP credentials are strictly isolated within server actions, guaranteeing they are never exposed to the client bundle.
+
+## Scalability Roadmap
+
+Signalist establishes a robust foundation for automated quantitative analysis. Future roadmap items include:
+
+- **WebSockets for Live Tickers:** Replacing 60-second polling intervals with persistent WSS connections for millisecond-accurate order book data.
+- **Portfolio Tracking:** Allowing users to input exact share counts and buy-in prices to track real-time P&L (Profit and Loss) directly within the dashboard.
+- **Algorithmic Alerting:** Push notifications triggered when technical indicators (like RSI or MACD) cross user-defined thresholds.
