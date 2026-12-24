@@ -27,7 +27,7 @@ type SoundSettings = {
 const SoundContext = createContext<SoundSettings | null>(null);
 
 export function SoundProvider({ children }: { children: ReactNode }) {
-    const [soundEnabled, setEnabled] = useState(false);
+    const [soundEnabled, setEnabled] = useState(true);
     const active = useRef<HTMLAudioElement | null>(null);
 
     const stop = useCallback(() => {
