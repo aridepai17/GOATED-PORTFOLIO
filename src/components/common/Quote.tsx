@@ -56,7 +56,7 @@ export function Quote() {
                                 “{quote}”
                             </blockquote>
                             <figcaption className="font-handwriting text-right text-base text-neutral-600 md:text-lg dark:text-neutral-400">
-                                — {author}
+                                - {author}
                             </figcaption>
                         </figure>
                     ))}

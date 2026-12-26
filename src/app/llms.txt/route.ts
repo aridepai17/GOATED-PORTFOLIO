@@ -52,7 +52,7 @@ export async function GET() {
 
     for (const project of projects) {
         const details = page(project.shortTitle, `/projects/${project.slug}`);
-        const entry = [`${details} — ${text(project.description)}`];
+        const entry = [`${details} - ${text(project.description)}`];
         if (project.live) entry.push(link("Live", project.live));
         if (project.githubLink) entry.push(link("GitHub", project.githubLink));
         lines.push(entry.join(" · "));
@@ -65,14 +65,14 @@ export async function GET() {
             .join(", ");
         const location = role.place ? `, ${text(role.place)}` : "";
         lines.push(
-            `- ${text(role.post)} at ${text(role.company)}${location} (${text(dates)}) — ${text(role.description)}`
+            `- ${text(role.post)} at ${text(role.company)}${location} (${text(dates)}) - ${text(role.description)}`
         );
     }
 
     lines.push(page("Work experience", "/work"), "", "## Blog", "");
     for (const post of posts) {
         lines.push(
-            `${page(post.title, `/blog/${post.slug}`)} — ${text(post.desc)}`
+            `${page(post.title, `/blog/${post.slug}`)} - ${text(post.desc)}`
         );
     }
 
