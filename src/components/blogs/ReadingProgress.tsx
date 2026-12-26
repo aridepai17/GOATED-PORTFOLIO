@@ -2,18 +2,30 @@
 
 import { useEffect, useState } from "react";
 
+import { track } from "@/components/analytics/events";
+
 export function ReadingProgress() {
     const [percent, setPercent] = useState(0);
     useEffect(() => {
         const article = document.getElementById("blog-article");
         if (!article) return;
         let frame = 0;
+        let reported = false;
         const schedule = () => {
             if (frame) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
                 const { top, bottom, height } = article.getBoundingClientRect();
                 const distance = height - window.innerHeight;
+                if (
+                    !reported &&
+                    top <= 0 &&
+                    (bottom <= window.innerHeight ||
+                        (distance > 0 && -top >= distance * 0.75))
+                ) {
+                    reported = true;
+                    track("blog_read_75");
+                }
                 if (bottom <= window.innerHeight) {
                     setPercent(100);
                 } else if (top >= 0 || distance <= 0) {

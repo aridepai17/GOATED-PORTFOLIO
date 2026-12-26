@@ -7,6 +7,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { flushSync } from "react-dom";
 
+import { track } from "@/components/analytics/events";
+
 const subscribe = () => () => {};
 
 export function ThemeToggleButton() {
@@ -23,6 +25,11 @@ export function ThemeToggleButton() {
     const next = dark ? "light" : "dark";
     const Icon = dark ? Sun : Moon;
 
+    function applyTheme() {
+        setTheme(next);
+        track("theme_changed", next);
+    }
+
     function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
         if (
             event.key.toLowerCase() !== "d" ||
@@ -37,7 +44,7 @@ export function ThemeToggleButton() {
             return;
         }
 
-        setTheme(next);
+        applyTheme();
     }
 
     function toggle() {
@@ -51,14 +58,14 @@ export function ThemeToggleButton() {
             reduceMotion ||
             typeof document.startViewTransition !== "function"
         ) {
-            setTheme(next);
+            applyTheme();
             return;
         }
 
         root.classList.add("theme-transition");
 
         const transition = document.startViewTransition(() => {
-            flushSync(() => setTheme(next));
+            flushSync(() => applyTheme());
         });
 
         void transition.finished.finally(() => {
