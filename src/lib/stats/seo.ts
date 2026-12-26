@@ -15,7 +15,7 @@ export function canonicalOrigin() {
     if (
         protocol !== "https:" ||
         !host.includes(".") ||
-        /\.(localhost|local)$/.test(host) ||
+        /\.(localhost|local|test|example|invalid)$/.test(host) ||
         /^[0-9.]+$/.test(host) ||
         host.startsWith("[")
     )
