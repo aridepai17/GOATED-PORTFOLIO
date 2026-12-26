@@ -5,9 +5,9 @@
 | Checkpoint                                     | Current value                                                                        |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Scope                                          | Approved with four exclusions. Future changes welcome.                               |
-| Implementation                                 | No phase started or verified. No repository changes made by this plan.               |
-| Next action                                    | Begin Phase 0 when Advaith requests implementation.                                  |
-| Working branch / last merged commit / last tag | Unknown / none recorded / none recorded                                              |
+| Implementation                                 | Phase 53 merged via PR #47. Phase 54 awaits owner deployment.                        |
+| Next action                                    | Validate the release on Vercel and record the deployed commit.                       |
+| Working branch / last merged commit / last tag | feature/deployment / 996235d / release tag pending                                   |
 | Target                                         | A responsive, accessible portfolio with original code, copy, media and configuration |
 | Workflow                                       | macOS · zsh · fnm · Node 24.19.0 · pnpm · TypeScript · Git default branch `master`   |
 
@@ -130,14 +130,14 @@ These are manifest declarations. Verify published versions, compatibility and th
 
 Start with a tracked `.env.example` containing placeholders and an ignored `.env.local`. Add names with the feature that consumes them. Never paste real tokens into chat, this file, screenshots, logs or commits.
 
-| Phase | Inputs                                                                                                                                                |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | SITE_URL for local testing, later the confirmed production origin                                                                                     |
-| 24    | RESEND_API_KEY, RESEND_FROM_EMAIL, CONTACT_EMAIL                                                                                                      |
-| 32    | Optional GITHUB_TOKEN for server-side repository requests                                                                                             |
-| 33    | WAKATIME_OAUTH_TOKEN, WAKATIME_TIMEZONE, WAKATIME_ONLINE_THRESHOLD_SECONDS                                                                            |
-| 34    | Owner-selected tracking configuration. Umami uses NEXT_PUBLIC_UMAMI_SRC and NEXT_PUBLIC_UMAMI_ID or server equivalents. NOTRA_GEO_TOKEN only if used. |
-| 35–36 | VERCEL_TOKEN, VERCEL_PROJECT_ID, optional VERCEL_TEAM_ID. The reference also uses VERCEL_TOKEN_ID. Resolve the naming consistently.                   |
+| Phase | Inputs                                                                                                                                       |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | SITE_URL for local testing, later the confirmed production origin                                                                            |
+| 24    | RESEND_API_KEY, RESEND_FROM_EMAIL, CONTACT_EMAIL, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, CONTACT_TRUSTED_IP_HEADER outside Vercel |
+| 32    | Optional GITHUB_TOKEN for server-side repository requests                                                                                    |
+| 33    | WAKATIME_OAUTH_TOKEN, WAKATIME_TIMEZONE, WAKATIME_ONLINE_THRESHOLD_SECONDS                                                                   |
+| 34    | ENABLE_WEB_ANALYTICS and ENABLE_SPEED_INSIGHTS on Vercel production.                                                                         |
+| 35–36 | VERCEL_TOKEN, VERCEL_PROJECT_ID, optional VERCEL_TEAM_ID. Use system project ID when provided.                                               |
 
 ## Working agreement
 
@@ -282,7 +282,7 @@ Check a box only after verification and merge. Phase numbers below supersede the
 - [ ] [50 · Machine-readable portfolio](#phase-50) · `feature/llms`
 - [ ] [51 · Accessibility review](#phase-51) · `feature/accessibility`
 - [ ] [52 · Responsive visual review](#phase-52) · `feature/responsive-polish`
-- [ ] [53 · Performance review](#phase-53) · `feature/performance`
+- [x] [53 · Performance review](#phase-53) · `feature/performance`
 - [ ] [54 · Production release](#phase-54) · `feature/deployment`
 
 ## Phase briefs
@@ -871,3 +871,7 @@ Open issue and reproduction steps
 Next action
 Milestone tag and deployment URL if applicable
 ```
+
+### Phase 54 · Release pending
+
+Phase 53 merged at `996235d`. Advaith will configure and publish the site personally. The local production build passed 37 signed-out GET checks with a test origin. Provider credentials and real email delivery were not tested. Record the deployed SHA, public URL, rollback target and inbox result after validation. Keep Phase 54 open until verified.
