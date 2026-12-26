@@ -48,7 +48,10 @@ function Faces() {
 }
 
 export function AnalyticsPill({ className }: { className?: string }) {
-    const [visitors, setVisitors] = useState<number | null>(null);
+    const [metric, setMetric] = useState<{
+        count: number;
+        isVisits: boolean;
+    } | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -57,14 +60,16 @@ export function AnalyticsPill({ className }: { className?: string }) {
         async function load() {
             const response = await fetch("/api/analytics/total", { signal });
             if (response.status !== 200) return;
-            const count: unknown = (await response.json())?.visitors;
+            const data = await response.json();
+            const isVisits = data?.visits !== undefined;
+            const count: unknown = isVisits ? data.visits : data?.visitors;
             if (
                 !signal.aborted &&
                 typeof count === "number" &&
                 Number.isSafeInteger(count) &&
                 count >= 0
             ) {
-                setVisitors(count);
+                setMetric({ count, isVisits });
             }
         }
 
@@ -74,7 +79,9 @@ export function AnalyticsPill({ className }: { className?: string }) {
         return () => controller.abort();
     }, []);
 
-    if (visitors === null) return null;
+    if (!metric) return null;
+    const { count, isVisits } = metric;
+    const noun = isVisits ? "visit" : "visitor";
 
     return (
         <div
@@ -85,14 +92,15 @@ export function AnalyticsPill({ className }: { className?: string }) {
         >
             <Faces />
             <span className="sr-only">
-                Total since Web Analytics was enabled:{" "}
+                {isVisits ? "All-time recorded visits: " : "Vercel visitors: "}
             </span>
             <span className="font-semibold text-neutral-900 dark:text-neutral-100">
-                {visitors > 0 && <span aria-hidden="true">+</span>}
-                {number.format(visitors)}
+                {count > 0 && <span aria-hidden="true">+</span>}
+                {number.format(count)}
             </span>
             <span className="text-neutral-600 dark:text-neutral-400">
-                {visitors === 1 ? "visitor" : "visitors"}
+                {noun}
+                {count === 1 ? "" : "s"}
             </span>
         </div>
     );

@@ -110,6 +110,12 @@ export function InsightCard() {
                     );
                 })}
             </dl>
+            {report.source === "posthog" && (
+                <p className={`px-3 pt-2 sm:px-6 ${muted}`}>
+                    Visitors are counted once per day. Returning on another day
+                    counts again.
+                </p>
+            )}
             <div className="px-3 pt-3 pb-4 sm:px-6">
                 <div className={`mb-2 flex gap-6 ${muted}`}>
                     {metrics.map(({ key, label, color }) => (
