@@ -229,7 +229,7 @@ export function HeroAvatar() {
                     href="/contact"
                     data-contact-link=""
                     aria-label={`View ${media.contactLabel.toLowerCase()}`}
-                    className={`group text-muted-foreground hover:text-foreground focus-visible:text-foreground focus-visible:outline-ring absolute -bottom-6 -left-44 hidden w-36 flex-col items-center rounded-md px-2 py-1 transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 xl:flex ${caveat.className}`}
+                    className={`group text-muted-foreground hover:text-foreground focus-visible:text-foreground focus-visible:outline-ring absolute -bottom-6 -left-44 hidden w-36 flex-col items-center rounded-md px-2 py-1 transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 lg:flex ${caveat.className}`}
                 >
                     <style>{`
                         @keyframes contact-wiggle {
@@ -257,7 +257,7 @@ export function HeroAvatar() {
                         }
                     `}</style>
 
-                    <span className="contact-wiggle-text -rotate-12 text-[36px] leading-none font-medium tracking-wide whitespace-nowrap transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-6 group-focus-visible:-translate-y-0.5 group-focus-visible:-rotate-6">
+                    <span className="contact-wiggle-text -rotate-12 text-[36px] leading-none font-medium tracking-wide whitespace-nowrap transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:-rotate-6 motion-safe:group-focus-visible:-translate-y-0.5 motion-safe:group-focus-visible:-rotate-6 motion-reduce:transition-none">
                         {media.contactLabel}
                     </span>
 
@@ -269,7 +269,7 @@ export function HeroAvatar() {
                         stroke="currentColor"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="contact-wiggle-arrow ml-8 size-20 rotate-12 opacity-75 transition-all duration-300 ease-out group-hover:scale-105 group-hover:opacity-100 group-focus-visible:opacity-100"
+                        className="contact-wiggle-arrow ml-8 size-20 rotate-12 opacity-75 transition-all duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:group-hover:scale-105 motion-reduce:transition-none"
                     >
                         <path
                             strokeWidth="1.85"
