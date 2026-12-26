@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+
+import { heroConfig } from "@/config/hero";
+import { feedOrigin, siteConfig } from "@/config/meta";
+
+// Use the same configured origin as RSS. Never infer canonical URLs from requests.
+const origin = feedOrigin();
+const profile = heroConfig.socialLinks.find(({ name }) => name === "X");
+const handle =
+    profile &&
+    new URL(profile.href).pathname.match(/^\/([a-zA-Z0-9_]{1,15})\/?$/)?.[1];
+
+type Preview = {
+    path: string;
+    title: string;
+    description: string;
+    image?: string;
+    article?: { date: string; tags: string[] };
+};
+
+export function pageMetadata({
+    path,
+    title,
+    description,
+    image,
+    article,
+}: Preview) {
+    const url = origin ? new URL(path, origin).href : undefined;
+    const preview = origin
+        ? new URL(image ?? "/meta/og-img.png", origin).href
+        : undefined;
+    const sharing = {
+        title,
+        description,
+        ...(preview && {
+            images: [
+                {
+                    url: preview,
+                    alt: image
+                        ? title
+                        : siteConfig.name + " — Software Engineer",
+                },
+            ],
+        }),
+    };
+    return {
+        title,
+        description,
+        ...(url && { alternates: { canonical: url } }),
+        ...(article && { authors: [{ name: siteConfig.name }] }),
+        openGraph: {
+            ...sharing,
+            siteName: siteConfig.name,
+            ...(url && { url }),
+            ...(article
+                ? {
+                      type: "article" as const,
+                      publishedTime: article.date,
+                      tags: article.tags,
+                  }
+                : { type: "website" as const }),
+        },
+        twitter: {
+            ...sharing,
+            card: preview ? "summary_large_image" : "summary",
+            ...(handle && { creator: "@" + handle }),
+        },
+    } satisfies Metadata;
+}
+
+export function personData(description: string) {
+    const person = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: siteConfig.name,
+        jobTitle: heroConfig.professions[0],
+        description,
+        ...(origin && { url: new URL("/", origin).href }),
+        sameAs: heroConfig.socialLinks.map(({ href }) => href),
+    };
+    return JSON.stringify(person).replaceAll("<", "\\u003c");
+}
