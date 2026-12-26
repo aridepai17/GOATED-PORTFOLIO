@@ -49,7 +49,7 @@ export default async function ProjectPage({ params }: Props) {
     const { project, content } = await load(slug);
     const related = await getRelatedProjects(slug, project.stack, 2);
     return (
-        <main>
+        <main data-project={slug}>
             <Container className="mt-5 px-4 wrap-anywhere md:px-6 lg:px-0">
                 <Link
                     className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm"
@@ -110,6 +110,12 @@ export default async function ProjectPage({ params }: Props) {
                                         <a
                                             key={label}
                                             href={href}
+                                            data-action={
+                                                label === "Source code"
+                                                    ? "project_github_clicked"
+                                                    : "project_live_clicked"
+                                            }
+                                            data-detail={slug}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="inline-flex items-center gap-1 underline underline-offset-4"
