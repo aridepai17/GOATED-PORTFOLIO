@@ -15,7 +15,7 @@ export default function NotFound() {
     return (
         <main>
             <Container className="mt-5 px-4 md:px-6 lg:px-0">
-                <div className="grid justify-items-center px-5 py-30 text-center">
+                <div className="grid justify-items-center px-5 py-12 text-center sm:py-30">
                     <h1 className="text-foreground text-lg font-semibold sm:text-xl">
                         <span className="mb-2 block text-[clamp(4.5rem,12vw,6rem)] leading-none font-bold tracking-tight">
                             404
