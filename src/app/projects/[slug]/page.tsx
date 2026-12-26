@@ -17,6 +17,7 @@ import {
     getProjects,
     getRelatedProjects,
 } from "@/lib/projects";
+import { pageMetadata } from "@/lib/stats/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -35,22 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const { project } = await load(slug);
     const { title, description, image } = project;
-    const base = siteConfig.url;
-    return {
+    return pageMetadata({
+        path: `/projects/${slug}`,
         title: `${title} | ${siteConfig.name}`,
         description,
-        ...(base
-            ? {
-                  alternates: { canonical: new URL(`/projects/${slug}`, base) },
-                  openGraph: {
-                      title,
-                      description,
-                      type: "website",
-                      images: [new URL(image, base)],
-                  },
-              }
-            : {}),
-    };
+        image,
+    });
 }
 
 export default async function ProjectPage({ params }: Props) {

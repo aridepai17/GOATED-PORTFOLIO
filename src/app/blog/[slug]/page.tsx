@@ -19,6 +19,7 @@ import { SubHeading } from "@/components/common/SubHeading";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/meta";
 import { getBlogBySlug, getBlogs } from "@/lib/blog";
+import { pageMetadata } from "@/lib/stats/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -39,23 +40,13 @@ const load = cache(async (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const { blog, cover } = await load(slug);
-    const base = siteConfig.url;
-    const articleUrl = base ? new URL(`/blog/${slug}`, base) : undefined;
-    return {
+    return pageMetadata({
+        path: `/blog/${slug}`,
         title: `${blog.title} | ${siteConfig.name}`,
         description: blog.desc,
-        authors: [{ name: siteConfig.name }],
-        ...(articleUrl && { alternates: { canonical: articleUrl } }),
-        openGraph: {
-            ...(articleUrl && { url: articleUrl }),
-            type: "article",
-            title: blog.title,
-            description: blog.desc,
-            publishedTime: blog.date,
-            tags: blog.tags,
-            ...(base && cover && { images: [new URL(cover, base)] }),
-        },
-    };
+        image: cover,
+        article: { date: blog.date, tags: blog.tags },
+    });
 }
 
 export default async function ArticlePage({ params }: Props) {

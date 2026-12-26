@@ -7,12 +7,14 @@ import { SubHeading } from "@/components/common/SubHeading";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/meta";
 import { getBlogs } from "@/lib/blog";
+import { pageMetadata } from "@/lib/stats/seo";
 
-export const metadata = {
+export const metadata = pageMetadata({
+    path: "/blog",
     title: `Blog | ${siteConfig.name}`,
     description:
         "Notes on building software, training models and debugging both.",
-};
+});
 
 export default async function BlogPage() {
     const posts = await getBlogs();
