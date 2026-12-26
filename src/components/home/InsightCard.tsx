@@ -111,7 +111,7 @@ export function InsightCard() {
                 })}
             </dl>
             {report.source === "posthog" && (
-                <p className={muted}>
+                <p className={`px-3 pt-2 sm:px-6 ${muted}`}>
                     Visitors are counted once per day. Returning on another day
                     counts again.
                 </p>

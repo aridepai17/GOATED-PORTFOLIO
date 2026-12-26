@@ -13,8 +13,8 @@ const responseSchema = z.object({
 export function publicAnalytics() {
     const project = process.env.POSTHOG_PROJECT_ID?.trim();
     const key = process.env.POSTHOG_QUERY_KEY?.trim();
-    // Leave existing installations on Vercel until explicitly configured.
-    if (!project && !key) return null;
+    // Keep Vercel reporting active until both PostHog settings are present.
+    if (!project || !key) return null;
     const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
     const region =
         host === "https://eu.i.posthog.com"
@@ -22,7 +22,7 @@ export function publicAnalytics() {
             : host === "https://us.i.posthog.com"
               ? "us"
               : null;
-    if (!region || !project || !/^[1-9]\d*$/.test(project) || !key)
+    if (!region || !/^[1-9]\d*$/.test(project))
         throw new Error("Invalid analytics configuration");
     return {
         namespace: `portfolio:visits:v1:${region}:${project}`,
