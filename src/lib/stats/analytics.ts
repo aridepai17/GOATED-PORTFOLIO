@@ -3,6 +3,8 @@ import { unstable_cache } from "next/cache";
 import "server-only";
 import { z } from "zod";
 
+import { posthogWeek, publicAnalytics } from "./posthog";
+
 const count = z.number().int().nonnegative();
 const totals = z.object({ visitors: count, pageviews: count });
 const series = z.array(totals.extend({ timestamp: z.iso.datetime() }));
@@ -68,6 +70,7 @@ const report = unstable_cache(
             current.pageviews;
         const missing = complete ? 0 : null;
         return {
+            source: "vercel" as const,
             current,
             changes: {
                 visitors: change(current.visitors, previous?.visitors),
@@ -84,9 +87,27 @@ const report = unstable_cache(
     { revalidate: 3600 }
 );
 
-export type WeeklyReport = Awaited<ReturnType<typeof report>>;
+export type WeeklyReport = NonNullable<
+    Awaited<ReturnType<typeof getWeeklyReport>>
+>;
 
-export function getWeeklyReport() {
+export async function getWeeklyReport() {
+    const config = publicAnalytics();
+    if (config) {
+        const { days, current, previous } = await posthogWeek(
+            config.endpoint,
+            config.today
+        );
+        return {
+            source: "posthog" as const,
+            days,
+            current,
+            changes: {
+                visitors: change(current.visitors, previous.visitors),
+                pageviews: change(current.pageviews, previous.pageviews),
+            },
+        };
+    }
     const project = process.env.VERCEL_PROJECT_ID?.trim();
     if (!process.env.VERCEL_TOKEN?.trim() || !project) return null;
     return report(
