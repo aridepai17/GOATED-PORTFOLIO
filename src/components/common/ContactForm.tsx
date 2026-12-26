@@ -126,6 +126,7 @@ function InteractiveForm({
     async function send(values: ContactFormValues) {
         if (!enabled || locked.current) return;
         locked.current = true;
+        track("contact_attempted");
         setPending(true);
         setFeedback(null);
         try {
@@ -137,6 +138,7 @@ function InteractiveForm({
             });
             if (response.status === 429) {
                 const wait = Number(response.headers.get("Retry-After")) || 60;
+                track("contact_failed");
                 setFeedback({
                     ok: false,
                     text: `Too many attempts. Try again in ${wait} seconds.`,
@@ -144,6 +146,7 @@ function InteractiveForm({
                 return;
             }
             if (response.status === 400 || response.status === 413) {
+                track("contact_failed");
                 setFeedback({
                     ok: false,
                     text: "Check your details and message length, then try again.",
@@ -159,6 +162,7 @@ function InteractiveForm({
                 text: "Thanks! Your message was accepted for delivery.",
             });
         } catch {
+            track("contact_failed");
             setFeedback({
                 ok: false,
                 text: "I couldn’t confirm delivery. Your draft is still here. Try again later or use the email link above.",

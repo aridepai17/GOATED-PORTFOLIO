@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { usePathname } from "next/navigation";
 
+import { context, watch } from "./engagement";
 import { actions, details, listen } from "./events";
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
@@ -41,6 +42,8 @@ async function initialize(key: string, apiHost: string) {
             // The SDK can enrich pageviews with full URLs and campaign data.
             // Only forward the fields needed for anonymous navigation reports.
             const p = event.properties;
+            const path = p.route_path ?? location.pathname;
+            if (typeof path !== "string" || !publicPath.test(path)) return null;
             return {
                 uuid: event.uuid,
                 event: event.event,
@@ -56,9 +59,12 @@ async function initialize(key: string, apiHost: string) {
                     $browser: p.$browser,
                     $device_type: p.$device_type,
                     $os: p.$os,
+                    $browser_version: p.$browser_version,
+                    $os_version: p.$os_version,
+                    ...(event.event === "$pageview" ? context() : {}),
                     $host: location.host,
-                    $pathname: location.pathname,
-                    $current_url: location.origin + location.pathname,
+                    $pathname: path,
+                    $current_url: location.origin + path,
                     $referring_domain: p.$referring_domain,
                 },
             };
@@ -84,20 +90,37 @@ export function PostHogPageviews() {
             pending = undefined;
             throw error;
         });
-        const ready = pending;
-        const stop = listen((action, detail) => {
-            void ready
-                .then((client) => {
-                    if (active && pathname === location.pathname)
-                        client.capture(action, { action_detail: detail });
-                })
-                .catch(() => {
-                    /* Tracking must never interrupt an action. */
-                });
-        });
+        let cleanup: (() => void) | undefined;
         void pending
             .then((client) => {
                 if (!active || pathname !== location.pathname) return;
+                const monitor = watch((name, detail) => {
+                    try {
+                        client.capture(
+                            name,
+                            { action_detail: detail, route_path: pathname },
+                            { transport: "sendBeacon" }
+                        );
+                    } catch {
+                        /* Measurement is optional. */
+                    }
+                });
+                const stop = listen((name, detail) => {
+                    if (pathname !== location.pathname) return;
+                    monitor.action(name);
+                    try {
+                        client.capture(name, {
+                            action_detail: detail,
+                            route_path: pathname,
+                        });
+                    } catch {
+                        /* Keep the original interaction working. */
+                    }
+                });
+                cleanup = () => {
+                    stop();
+                    monitor.stop();
+                };
                 client.capture("$pageview");
                 if (pathname === "/resume") client.capture("resume_viewed");
                 if (pathname === "/contact") client.capture("contact_opened");
@@ -117,7 +140,7 @@ export function PostHogPageviews() {
             });
         return () => {
             active = false;
-            stop();
+            cleanup?.();
         };
     }, [pathname]);
     return null;

@@ -11,10 +11,24 @@ export const actions = [
     "blog_read_75",
     "theme_changed",
     "sound_toggled",
+    "contact_started",
+    "contact_attempted",
+    "contact_failed",
+    "contact_abandoned",
+    "document_entered",
+    "internal_link_clicked",
+    "page_clicked",
+    "repeated_click",
+    "possible_dead_click",
+    "scroll_depth",
+    "page_exited",
+    "page_restored",
+    "page_loaded",
+    "browser_error",
 ] as const;
 
 type Action = (typeof actions)[number];
-type Reporter = (action: Action, detail?: string) => void;
+export type Reporter = (action: Action, detail?: string) => void;
 let reporter: Reporter | undefined;
 
 export function track(action: Action, detail?: string) {
@@ -50,8 +64,36 @@ export function listen(report: Reporter) {
 export function details(
     action: string,
     value: unknown
-): Record<string, string> {
+): Record<string, string | number> {
     if (typeof value !== "string") return {};
+    if (
+        action === "internal_link_clicked" &&
+        /^\/(?:contact|resume|work|books|movies|designs|side-quests|(?:blog|projects)(?:\/[a-z0-9-]+)?)?$/.test(
+            value
+        )
+    )
+        return { destination: value };
+    if (action === "page_clicked" || action === "repeated_click") {
+        const match =
+            /^(navigation|project|link|button|background)(?::([0-9]):([0-9]))?$/.exec(
+                value
+            );
+        if (match)
+            return {
+                target_group: match[1],
+                ...(match[2]
+                    ? { viewport_cell: match[2] + "-" + match[3] }
+                    : {}),
+            };
+    }
+    if (action === "scroll_depth" && /^(25|50|75|100)$/.test(value))
+        return { percent: Number(value) };
+    if (action === "browser_error" && ["runtime", "promise"].includes(value))
+        return { category: value };
+    if (/^\d{1,9}$/.test(value)) {
+        if (action === "page_loaded") return { load_ms: Number(value) };
+        if (action === "page_exited") return { visible_seconds: Number(value) };
+    }
     if (
         [
             "project_viewed",
