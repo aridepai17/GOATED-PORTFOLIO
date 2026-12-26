@@ -117,6 +117,9 @@ export default async function ArticlePage({ params }: Props) {
                     <Separator className="my-10" />
                     <div id="blog-content" className="project-content">
                         <MDXRemote
+                            components={{
+                                pre: (props) => <pre {...props} tabIndex={0} />,
+                            }}
                             source={content}
                             options={{
                                 mdxOptions: {

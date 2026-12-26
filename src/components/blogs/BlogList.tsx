@@ -73,7 +73,7 @@ export function BlogList({ rows }: { rows: Row[] }) {
     const pill =
         "max-w-full rounded-full border px-3 py-1.5 text-sm wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
     const idle =
-        "bg-neutral-100 dark:bg-neutral-900 text-muted-foreground hover:text-foreground";
+        "bg-neutral-100 dark:bg-neutral-900 text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white";
     return (
         <>
             {topics.length > 0 && (
@@ -143,7 +143,7 @@ export function BlogList({ rows }: { rows: Row[] }) {
                             "motion-safe:transition-opacity",
                             hover &&
                                 hover.slug !== row.slug &&
-                                "md:motion-safe:opacity-60"
+                                "md:motion-safe:opacity-60 md:motion-safe:focus-within:opacity-100"
                         )}
                     >
                         <Reveal delay={Math.min(i, 5) * 0.08}>

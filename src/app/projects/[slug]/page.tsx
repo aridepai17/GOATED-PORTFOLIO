@@ -141,7 +141,12 @@ export default async function ProjectPage({ params }: Props) {
                 </div>
                 <Separator className="my-10" />
                 <article className="project-content">
-                    <MDXRemote source={content} />
+                    <MDXRemote
+                        components={{
+                            pre: (props) => <pre {...props} tabIndex={0} />,
+                        }}
+                        source={content}
+                    />
                 </article>
                 {related.length > 0 && (
                     <section
