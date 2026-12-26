@@ -15,5 +15,38 @@ export function getContactSettings() {
         from: process.env.RESEND_FROM_EMAIL,
         to: process.env.CONTACT_EMAIL,
     });
-    return result.success && hasContactLimit() ? result.data : null;
+
+    const limiterReady = hasContactLimit();
+
+    const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+    const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+
+    const header =
+        process.env.VERCEL === "1"
+            ? "x-vercel-forwarded-for"
+            : process.env.CONTACT_TRUSTED_IP_HEADER?.trim();
+
+    if (!result.success || !limiterReady) {
+        console.error("[CONTACT_DIAGNOSTICS]", {
+            mailSettingsValid: result.success,
+            invalidMailFields: result.success
+                ? []
+                : result.error.issues.map((issue) => issue.path.join(".")),
+            limiterReady,
+            redisUrlPresent: Boolean(redisUrl),
+            redisUrlValid: Boolean(
+                redisUrl &&
+                /^https:\/\/[a-z0-9-]+\.upstash\.io\/?$/i.test(redisUrl)
+            ),
+            redisTokenPresent: Boolean(redisToken),
+            isVercel: process.env.VERCEL === "1",
+            headerValid: Boolean(header && /^[a-z0-9-]+$/i.test(header)),
+            nodeEnv: process.env.NODE_ENV,
+            vercelEnv: process.env.VERCEL_ENV,
+        });
+
+        return null;
+    }
+
+    return result.data;
 }
