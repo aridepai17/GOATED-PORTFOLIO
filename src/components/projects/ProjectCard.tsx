@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { ArrowUpRight } from "lucide-react";
 
@@ -10,41 +9,28 @@ import { Heading } from "@/components/common/Heading";
 import type { Project } from "@/types/projects";
 
 function Preview({ project }: { project: Project }) {
-    const router = useRouter();
     const { imgUrl, shortTitle, githubLink, live } = project;
-    const handleClick = () => router.push(`/projects/${project.slug}`);
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.target !== e.currentTarget) return;
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handleClick();
-        }
-    };
     return (
-        <div
-            className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none dark:border-neutral-800 dark:bg-neutral-900"
-            onClick={handleClick}
-            onKeyDown={handleKeyDown}
-            role="link"
-            aria-label={`Open ${shortTitle} project details`}
-            tabIndex={0}
-        >
-            <Image
-                fill
-                src={imgUrl}
-                alt={`${shortTitle} project preview`}
-                sizes="(min-width: 768px) 364px, (min-width: 452px) 420px, calc(100vw - 32px)"
-                className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/card:scale-[1.03]"
-            />
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-transparent"
-            />
-            {(live || githubLink) && (
+        <div className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100">
+            <Link
+                href={`/projects/${project.slug}`}
+                aria-label={`Open ${shortTitle} project details`}
+                className="absolute inset-0 rounded-2xl after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-white focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-black focus-visible:after:ring-inset"
+            >
+                <Image
+                    fill
+                    src={imgUrl}
+                    alt={`${shortTitle} project preview`}
+                    sizes="(min-width: 768px) 364px, (min-width: 452px) 420px, calc(100vw - 32px)"
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/card:scale-[1.03]"
+                />
                 <div
-                    className="absolute right-3 bottom-3 flex gap-2 transition duration-200 group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-within:translate-y-0 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:translate-y-1.5 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
-                    onClick={(e) => e.stopPropagation()}
-                >
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-transparent"
+                />
+            </Link>
+            {(live || githubLink) && (
+                <div className="absolute right-3 bottom-3 flex gap-2 transition duration-200 group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-within:translate-y-0 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:translate-y-1.5 [@media(hover:hover)_and_(pointer:fine)]:opacity-0">
                     {live && (
                         <a
                             href={live}
