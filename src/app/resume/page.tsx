@@ -31,6 +31,7 @@ export default function ResumePage() {
                     <div className="mt-5 flex flex-wrap gap-3">
                         <a
                             href={pdf}
+                            data-action="resume_download_clicked"
                             download
                             className={`${action} bg-foreground text-background hover:opacity-85`}
                         >
@@ -39,6 +40,7 @@ export default function ResumePage() {
                         </a>
                         <a
                             href={pdf}
+                            data-action="resume_open_clicked"
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`${action} hover:bg-muted`}

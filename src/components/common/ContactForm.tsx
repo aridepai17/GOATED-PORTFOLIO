@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
+import { track } from "@/components/analytics/events";
 import { Reveal } from "@/components/common/Reveal";
 import { Button } from "@/components/ui/button";
 import {
@@ -151,6 +152,7 @@ function InteractiveForm({
             }
             if (!response.ok || (await response.json())?.success !== true)
                 throw new Error();
+            track("contact_submitted");
             reset();
             setFeedback({
                 ok: true,
