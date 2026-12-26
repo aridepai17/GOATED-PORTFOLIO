@@ -77,7 +77,7 @@ export function Footer() {
                 </div>
             </Container>
             <div className="relative mt-14">
-                <div className="absolute inset-x-0 top-0 z-10 flex justify-center px-4 sm:bottom-28 md:bottom-32">
+                <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-center px-4 sm:bottom-28 md:bottom-32">
                     <AnalyticsPill />
                 </div>
                 <DitherGlobe />
