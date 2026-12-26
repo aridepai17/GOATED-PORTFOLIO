@@ -5,6 +5,8 @@ import { useSyncExternalStore } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
+import { PostHogPageviews } from "./PostHogPageviews";
+
 function subscribe() {
     // Browser privacy preferences are read again on the next page load.
     return () => {};
@@ -22,9 +24,11 @@ function cleanUrl<T extends { url: string }>(event: T) {
 export function VercelAnalytics({
     web,
     speed,
+    posthog,
 }: {
     web: boolean;
     speed: boolean;
+    posthog: boolean;
 }) {
     const allowed = useSyncExternalStore(
         subscribe,
@@ -35,6 +39,7 @@ export function VercelAnalytics({
 
     return (
         <>
+            {posthog && <PostHogPageviews />}
             {web && <Analytics beforeSend={cleanUrl} />}
             {speed && <SpeedInsights beforeSend={cleanUrl} />}
         </>
