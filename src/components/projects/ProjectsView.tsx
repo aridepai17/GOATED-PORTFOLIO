@@ -91,6 +91,12 @@ function ProjectRow({
                                 <a
                                     key={label}
                                     href={href}
+                                    data-action={
+                                        label === "GitHub"
+                                            ? "project_github_clicked"
+                                            : "project_live_clicked"
+                                    }
+                                    data-detail={slug}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label={`${label} for ${shortTitle} (opens in a new tab)`}

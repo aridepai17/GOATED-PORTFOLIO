@@ -34,6 +34,8 @@ function Preview({ project }: { project: Project }) {
                     {live && (
                         <a
                             href={live}
+                            data-action="project_live_clicked"
+                            data-detail={project.slug}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open ${shortTitle} live site in a new tab`}
@@ -48,6 +50,8 @@ function Preview({ project }: { project: Project }) {
                     {githubLink && (
                         <a
                             href={githubLink}
+                            data-action="project_github_clicked"
+                            data-detail={project.slug}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open ${shortTitle} GitHub repository in a new tab`}

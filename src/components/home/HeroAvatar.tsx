@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Volume2, VolumeX, Zap } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 
+import { track } from "@/components/analytics/events";
 import { Reveal } from "@/components/common/Reveal";
 import { caveat } from "@/config/font";
 import { heroConfig } from "@/config/hero";
@@ -33,7 +34,10 @@ function SoundButton() {
             type="button"
             aria-label="Interface sounds"
             aria-pressed={soundEnabled}
-            onClick={() => setSoundEnabled(!soundEnabled)}
+            onClick={() => {
+                setSoundEnabled(!soundEnabled);
+                track("sound_toggled", soundEnabled ? "off" : "on");
+            }}
             className={control}
         >
             <Icon aria-hidden="true" className="size-4" />

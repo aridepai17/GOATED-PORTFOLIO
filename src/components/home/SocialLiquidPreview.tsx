@@ -267,6 +267,8 @@ export function SocialLiquidPreview() {
                     <a
                         key={name}
                         href={href}
+                        data-action="social_clicked"
+                        data-detail={name}
                         aria-label={
                             name === "Email"
                                 ? "Email"
@@ -338,6 +340,8 @@ export function FooterSocialLinks() {
                     <a
                         key={name}
                         href={href}
+                        data-action="social_clicked"
+                        data-detail={name}
                         aria-label={
                             external ? `${name} (opens in a new tab)` : name
                         }

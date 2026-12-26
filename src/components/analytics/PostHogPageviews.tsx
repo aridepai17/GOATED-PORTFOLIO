@@ -4,6 +4,8 @@ import { useEffect } from "react";
 
 import { usePathname } from "next/navigation";
 
+import { actions, details, listen } from "./events";
+
 const token = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
 const hosts = new Set(["https://eu.i.posthog.com", "https://us.i.posthog.com"]);
@@ -31,7 +33,11 @@ async function initialize(key: string, apiHost: string) {
         disable_external_dependency_loading: true,
         request_batching: false,
         before_send(event) {
-            if (event.event !== "$pageview") return null;
+            if (
+                event.event !== "$pageview" &&
+                !actions.some((name) => name === event.event)
+            )
+                return null;
             // The SDK can enrich pageviews with full URLs and campaign data.
             // Only forward the fields needed for anonymous navigation reports.
             const p = event.properties;
@@ -40,6 +46,7 @@ async function initialize(key: string, apiHost: string) {
                 event: event.event,
                 timestamp: event.timestamp,
                 properties: {
+                    ...details(event.event, p.action_detail),
                     token: p.token,
                     distinct_id: p.distinct_id,
                     $cookieless_mode: p.$cookieless_mode,
@@ -77,16 +84,40 @@ export function PostHogPageviews() {
             pending = undefined;
             throw error;
         });
+        const ready = pending;
+        const stop = listen((action, detail) => {
+            void ready
+                .then((client) => {
+                    if (active && pathname === location.pathname)
+                        client.capture(action, { action_detail: detail });
+                })
+                .catch(() => {
+                    /* Tracking must never interrupt an action. */
+                });
+        });
         void pending
             .then((client) => {
-                if (active && pathname === location.pathname)
-                    client.capture("$pageview");
+                if (!active || pathname !== location.pathname) return;
+                client.capture("$pageview");
+                if (pathname === "/resume") client.capture("resume_viewed");
+                if (pathname === "/contact") client.capture("contact_opened");
+                if (
+                    pathname.startsWith("/projects/") &&
+                    document
+                        .querySelector("main[data-project]")
+                        ?.getAttribute("data-project") ===
+                        pathname.split("/")[2]
+                )
+                    client.capture("project_viewed", {
+                        action_detail: pathname.split("/")[2],
+                    });
             })
             .catch(() => {
                 // Analytics is optional. A later navigation can retry a failed import.
             });
         return () => {
             active = false;
+            stop();
         };
     }, [pathname]);
     return null;
