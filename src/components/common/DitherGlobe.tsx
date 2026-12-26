@@ -144,9 +144,11 @@ function project(width: number, height: number) {
         cloud: boolean;
     }[] = [];
 
-    const radius = width * 0.68;
+    // Crop the sides on phones so the horizon keeps its desktop height.
+    const span = Math.max(width, height * 4);
+    const radius = span * 0.68;
     const center =
-        height + Math.sqrt(Math.max(0, radius * radius - (width * width) / 4));
+        height + Math.sqrt(Math.max(0, radius * radius - (span * span) / 4));
 
     for (let j = 0; j < height; j++) {
         const y = (center - j - 0.5) / radius;
@@ -402,7 +404,7 @@ export function DitherGlobe() {
     return (
         <div
             aria-hidden="true"
-            className="pointer-events-none relative mx-auto aspect-[4/1] min-h-40 w-full max-w-5xl overflow-hidden sm:min-h-52 dark:brightness-90"
+            className="pointer-events-none relative mx-auto aspect-[4/1] min-h-[calc(12rem+env(safe-area-inset-bottom))] w-full max-w-5xl overflow-hidden md:min-h-[calc(13rem+env(safe-area-inset-bottom))] dark:brightness-90"
         >
             <canvas
                 ref={canvas}
@@ -411,7 +413,7 @@ export function DitherGlobe() {
             <svg
                 className="absolute inset-0 size-full peer-data-[ready]:hidden"
                 viewBox="0 0 100 25"
-                preserveAspectRatio="none"
+                preserveAspectRatio="xMidYMin slice"
             >
                 <ellipse
                     cx="50"

@@ -38,7 +38,7 @@ export function Footer() {
                 </p>
                 <Link
                     href="/contact"
-                    className="group mt-4 inline-flex items-center gap-3 text-[min(15vw,3.75rem)] leading-none font-medium tracking-tight sm:text-8xl md:text-9xl"
+                    className="group mt-4 inline-flex items-center gap-3 text-[clamp(3rem,15vw,8rem)] leading-none font-medium tracking-tight"
                 >
                     <span>
                         Let’s{" "}
@@ -48,7 +48,7 @@ export function Footer() {
                     </span>
                     <ArrowUpRight
                         aria-hidden="true"
-                        className="text-muted-foreground group-hover:text-foreground size-9 motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:translate-x-1.5 motion-safe:group-hover:-translate-y-1.5 sm:size-14"
+                        className="text-muted-foreground group-hover:text-foreground size-[clamp(2.25rem,8vw,3.5rem)] motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:translate-x-1.5 motion-safe:group-hover:-translate-y-1.5"
                     />
                 </Link>
                 <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-neutral-600 sm:text-base dark:text-neutral-400">
@@ -77,7 +77,7 @@ export function Footer() {
                 </div>
             </Container>
             <div className="relative mt-14">
-                <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-center px-4 sm:bottom-28 md:bottom-32">
+                <div className="absolute inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 flex justify-center px-4 md:bottom-[calc(6.5rem+env(safe-area-inset-bottom))]">
                     <AnalyticsPill />
                 </div>
                 <DitherGlobe />
