@@ -14,6 +14,7 @@ import {
 
 import { Heading } from "@/components/common/Heading";
 import { Reveal } from "@/components/common/Reveal";
+import { SectionAnnotation } from "@/components/common/SectionAnnotation";
 import { SubHeading } from "@/components/common/SubHeading";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { buttonVariants } from "@/components/ui/button";
@@ -125,7 +126,7 @@ export function ProjectsView({
     const [layout, setLayout] = useState<Layout>("grid");
     const grid = layout === "grid";
     return (
-        <section aria-labelledby="projects">
+        <section aria-labelledby="projects" className="relative">
             <Reveal delay={featured ? 0.3 : 0}>
                 <div className="flex items-center justify-between gap-2">
                     <Heading
@@ -178,6 +179,9 @@ export function ProjectsView({
                     </>
                 )}
             </Reveal>
+            {featured && projects.length > 0 && (
+                <SectionAnnotation section="projects" />
+            )}
             {!projects.length ? (
                 <p className="text-muted-foreground">
                     No projects have been published yet.

@@ -58,7 +58,7 @@ export function pageMetadata({
                     url: preview,
                     alt: image
                         ? title
-                        : siteConfig.name + " — Software Engineer",
+                        : siteConfig.name + " - Software Engineer",
                 },
             ],
         }),

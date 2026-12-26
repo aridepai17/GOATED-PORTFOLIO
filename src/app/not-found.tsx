@@ -5,7 +5,7 @@ import { Container } from "@/components/common/Container";
 import { siteConfig } from "@/config/meta";
 
 export const metadata: Metadata = {
-    title: `404 — Page not found | ${siteConfig.name}`,
+    title: `404 - Page not found | ${siteConfig.name}`,
 };
 
 const action =

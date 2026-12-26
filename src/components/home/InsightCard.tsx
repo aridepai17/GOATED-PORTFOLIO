@@ -89,7 +89,7 @@ export function InsightCard() {
                                                 ? "▼"
                                                 : delta > 0
                                                   ? "▲"
-                                                  : "—"}{" "}
+                                                  : "-"}{" "}
                                         </span>
                                         <span className="sr-only">
                                             {delta < 0

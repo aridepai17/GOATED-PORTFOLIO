@@ -13,7 +13,7 @@ import { pageMetadata, personData } from "@/lib/stats/seo";
 
 export const metadata = pageMetadata({
     path: "/",
-    title: `${siteConfig.name} — Software Engineer`,
+    title: `${siteConfig.name} - Software Engineer`,
     description: `Explore ${siteConfig.name}’s full-stack projects, applied machine learning research and notes on building software.`,
 });
 
