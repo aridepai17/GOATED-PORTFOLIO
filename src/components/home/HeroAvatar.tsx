@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import Image from "next/image";
+import Link from "next/link";
 
 import { Volume2, VolumeX, Zap } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -224,28 +225,52 @@ export function HeroAvatar() {
                 <AvailableBadge />
             </div>
             {media.contactLabel && (
-                <div className="absolute -bottom-5 -left-28 hidden w-28 -rotate-12 lg:block">
-                    <motion.a
-                        href="/contact"
-                        data-contact-link=""
-                        className={`${caveat.className} text-muted-foreground hover:text-foreground block text-2xl wrap-anywhere`}
-                        whileHover={
-                            reduced ? undefined : { rotate: [0, -5, 10, 5, 0] }
+                <Link
+                    href="/contact"
+                    data-contact-link=""
+                    aria-label={`View ${media.contactLabel.toLowerCase()}`}
+                    className={`group text-muted-foreground hover:text-foreground focus-visible:text-foreground focus-visible:outline-ring absolute -bottom-6 -left-44 hidden w-36 flex-col items-center rounded-md px-2 py-1 transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 xl:flex ${caveat.className}`}
+                >
+                    <style>{`
+                        @keyframes contact-wiggle {
+                            0%, 100% { transform: rotate(0deg); }
+                            20% { transform: rotate(-4deg); }
+                            40% { transform: rotate(4deg); }
+                            60% { transform: rotate(-2.5deg); }
+                            80% { transform: rotate(2deg); }
                         }
-                        transition={{ duration: 0.3 }}
-                    >
+                        .group:hover .contact-wiggle-text,
+                        .group:focus-visible .contact-wiggle-text {
+                            animation: contact-wiggle 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+                        }
+                        .group:hover .contact-wiggle-arrow,
+                        .group:focus-visible .contact-wiggle-arrow {
+                            animation: contact-wiggle 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+                        }
+                        @media (prefers-reduced-motion: reduce) {
+                            .group:hover .contact-wiggle-text,
+                            .group:focus-visible .contact-wiggle-text,
+                            .group:hover .contact-wiggle-arrow,
+                            .group:focus-visible .contact-wiggle-arrow {
+                                animation: none;
+                            }
+                        }
+                    `}</style>
+
+                    <span className="contact-wiggle-text -rotate-12 text-[36px] leading-none font-medium tracking-wide whitespace-nowrap transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-6 group-focus-visible:-translate-y-0.5 group-focus-visible:-rotate-6">
                         {media.contactLabel}
-                    </motion.a>
+                    </span>
+
                     <svg
                         aria-hidden="true"
+                        focusable="false"
                         viewBox="0 0 80 80"
                         fill="none"
                         stroke="currentColor"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="ml-8 size-20 rotate-12 text-neutral-400 dark:text-neutral-500"
+                        className="contact-wiggle-arrow ml-8 size-20 rotate-12 opacity-75 transition-all duration-300 ease-out group-hover:scale-105 group-hover:opacity-100 group-focus-visible:opacity-100"
                     >
-                        {/* Hand-drawn looping arrow */}
                         <path
                             strokeWidth="1.85"
                             d="
@@ -255,14 +280,12 @@ export function HeroAvatar() {
                                 C51 55 11 55 18 12
                             "
                         />
-
-                        {/* Arrowhead */}
                         <path
                             strokeWidth="2"
                             d="M8 22 Q14 17 18 11 Q20 17 26 24"
                         />
                     </svg>
-                </div>
+                </Link>
             )}
         </div>
     );

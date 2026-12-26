@@ -5,6 +5,7 @@ import { BookOpen } from "lucide-react";
 import { BlogCard } from "@/components/blogs/BlogCard";
 import { Heading } from "@/components/common/Heading";
 import { Reveal } from "@/components/common/Reveal";
+import { SectionAnnotation } from "@/components/common/SectionAnnotation";
 import { getBlogs } from "@/lib/blog";
 
 export async function Blog() {
@@ -13,8 +14,8 @@ export async function Blog() {
     if (!recent.length) return null;
 
     return (
-        <Reveal delay={0.2}>
-            <section aria-labelledby="blog">
+        <section aria-labelledby="blog" className="relative flow-root">
+            <Reveal delay={0.2}>
                 <Heading
                     as="h2"
                     id="blog"
@@ -41,7 +42,8 @@ export async function Blog() {
                         </Link>
                     </div>
                 )}
-            </section>
-        </Reveal>
+            </Reveal>
+            <SectionAnnotation section="blogs" />
+        </section>
     );
 }
