@@ -30,6 +30,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
             <body className="font-sans antialiased">
                 <AppProviders>
+                    <a
+                        href="#main-navigation"
+                        className="bg-background text-foreground fixed top-4 left-4 z-[10000] -translate-y-[200%] focus:translate-y-0 focus:rounded-lg focus:px-4 focus:py-3 focus:shadow-lg"
+                    >
+                        Skip to navigation
+                    </a>
                     <Suspense fallback={null}>
                         <NavigationProgress />
                     </Suspense>

@@ -28,7 +28,10 @@ export function Quote() {
     return (
         <Reveal delay={0.2}>
             <Container className="px-4 py-16">
-                <div className="relative isolate grid rounded-xl border px-6 py-10 sm:px-16">
+                <aside
+                    aria-label="Quote"
+                    className="relative isolate grid rounded-xl border px-6 py-10 sm:px-16"
+                >
                     <svg
                         aria-hidden="true"
                         viewBox="0 0 105 78"
@@ -57,7 +60,7 @@ export function Quote() {
                             </figcaption>
                         </figure>
                     ))}
-                </div>
+                </aside>
             </Container>
         </Reveal>
     );
