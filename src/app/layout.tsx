@@ -17,6 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         process.env.NODE_ENV === "production" &&
         process.env.VERCEL_ENV === "production";
     const web = production && process.env.ENABLE_WEB_ANALYTICS === "true";
+    const posthog = production && process.env.ENABLE_POSTHOG === "true";
     const speed = production && process.env.ENABLE_SPEED_INSIGHTS === "true";
 
     return (
@@ -44,9 +45,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     <Footer />
                     <CustomCursor />
                     <Navbar />
-                    {(web || speed) && (
+                    {(web || speed || posthog) && (
                         <Suspense fallback={null}>
-                            <VercelAnalytics web={web} speed={speed} />
+                            <VercelAnalytics
+                                web={web}
+                                speed={speed}
+                                posthog={posthog}
+                            />
                         </Suspense>
                     )}
                 </AppProviders>
