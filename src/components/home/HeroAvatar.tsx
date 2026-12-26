@@ -22,8 +22,6 @@ const media = {
     contactLabel: "Contact Me",
 };
 
-const animatedBanner = /\.gif$/i.test(media.banner);
-
 const control =
     "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-neutral-600 shadow-md ring ring-neutral-700 hover:text-black motion-safe:transition motion-safe:hover:scale-110 disabled:cursor-default disabled:opacity-60 sm:size-8 dark:bg-black dark:text-neutral-300 dark:hover:text-white";
 
@@ -92,18 +90,24 @@ export function HeroAvatar() {
             <Reveal>
                 <div className="relative h-42 overflow-hidden rounded-2xl bg-linear-to-br from-neutral-200 to-neutral-400 shadow-xl sm:h-72 md:h-80 dark:from-neutral-700 dark:to-neutral-900">
                     {media.banner && !bannerFailed && (
-                        <Image
-                            src={media.banner}
-                            alt=""
-                            fill
-                            sizes="(max-width: 768px) 100vw, 768px"
-                            className={
-                                animatedBanner
-                                    ? "object-cover motion-reduce:hidden"
-                                    : "object-cover"
-                            }
-                            onError={() => setBannerFailed(true)}
-                        />
+                        <picture>
+                            <source
+                                media="(prefers-reduced-motion: reduce)"
+                                srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                            />
+                            <source
+                                type="image/webp"
+                                srcSet="/assets/banner.webp"
+                            />
+                            <Image
+                                unoptimized
+                                src={media.banner}
+                                alt=""
+                                fill
+                                className="object-cover motion-reduce:hidden"
+                                onError={() => setBannerFailed(true)}
+                            />
+                        </picture>
                     )}
                 </div>
             </Reveal>
