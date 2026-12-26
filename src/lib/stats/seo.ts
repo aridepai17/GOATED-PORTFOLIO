@@ -4,7 +4,27 @@ import { heroConfig } from "@/config/hero";
 import { feedOrigin, siteConfig } from "@/config/meta";
 
 // Use the same configured origin as RSS. Never infer canonical URLs from requests.
-const origin = feedOrigin();
+export function canonicalOrigin() {
+    const configured = feedOrigin();
+    if (!configured || process.env.NODE_ENV === "development")
+        return configured;
+
+    // Production metadata requires a public HTTPS domain, never a local preview.
+    const { protocol, hostname } = new URL(configured);
+    const host = hostname.replace(/\.$/, "");
+    if (
+        protocol !== "https:" ||
+        !host.includes(".") ||
+        /\.(localhost|local)$/.test(host) ||
+        /^[0-9.]+$/.test(host) ||
+        host.startsWith("[")
+    )
+        return null;
+
+    return configured;
+}
+
+const origin = canonicalOrigin();
 const profile = heroConfig.socialLinks.find(({ name }) => name === "X");
 const handle =
     profile &&
