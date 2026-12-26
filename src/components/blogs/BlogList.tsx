@@ -54,20 +54,40 @@ export function BlogList({ rows }: { rows: Row[] }) {
 
     useEffect(() => {
         if (!hover) return;
+        function clearPreview() {
+            setHover(null);
+        }
         function dismiss(event: KeyboardEvent) {
             if (event.key === "Escape") setHover(null);
         }
         window.addEventListener("keydown", dismiss);
-        return () => window.removeEventListener("keydown", dismiss);
+        window.addEventListener("resize", clearPreview);
+        window.addEventListener("scroll", clearPreview);
+        return () => {
+            window.removeEventListener("keydown", dismiss);
+            window.removeEventListener("resize", clearPreview);
+            window.removeEventListener("scroll", clearPreview);
+        };
     }, [hover]);
 
     function position(event: PointerEvent) {
-        if (!preview.current || event.pointerType !== "mouse") return;
+        const card = preview.current;
+        if (!card || event.pointerType !== "mouse") return false;
         const { clientX: x, clientY: y } = event;
-        const left = x + 320 <= window.innerWidth ? x + 24 : x - 312;
+        const { offsetWidth: width, offsetHeight: height } = card;
+        const dock = document.getElementById("main-navigation");
+        const bottom = dock?.getBoundingClientRect().top ?? window.innerHeight;
+        const maxTop = bottom - height - 12;
+        if (!width || !height || maxTop < 12) return false;
+        const left =
+            x + width + 36 <= window.innerWidth ? x + 24 : x - width - 24;
+        if (left < 12) return false;
         const top =
-            y + 208 <= window.innerHeight ? y + 24 : Math.max(8, y - 200);
-        preview.current.style.transform = `translate3d(${left}px,${top}px,0)`;
+            y + 24 <= maxTop
+                ? y + 24
+                : Math.min(maxTop, Math.max(12, y - height - 24));
+        card.style.transform = `translate3d(${left}px,${top}px,0)`;
+        return true;
     }
 
     const pill =
@@ -133,10 +153,11 @@ export function BlogList({ rows }: { rows: Row[] }) {
                                 ).matches
                             )
                                 return;
-                            position(event);
-                            setHover(row);
+                            if (position(event)) setHover(row);
                         }}
-                        onPointerMove={position}
+                        onPointerMove={(event) => {
+                            if (hover && !position(event)) setHover(null);
+                        }}
                         onPointerLeave={() => setHover(null)}
                         onPointerCancel={() => setHover(null)}
                         className={cn(
