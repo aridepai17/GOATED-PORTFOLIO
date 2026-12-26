@@ -111,6 +111,8 @@ export function Navbar() {
 
     return (
         <nav
+            id="main-navigation"
+            tabIndex={-1}
             aria-label="Main navigation"
             onPointerMove={(event) => {
                 pointer.set(
