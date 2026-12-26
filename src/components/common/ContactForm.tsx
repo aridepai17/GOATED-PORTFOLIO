@@ -222,6 +222,10 @@ function InteractiveForm({
                     if (feedback) setFeedback(null);
                 }}
                 onSubmit={(event) => {
+                    if (!enabled || locked.current) {
+                        event.preventDefault();
+                        return;
+                    }
                     void handleSubmit(send)(event);
                 }}
                 className="relative mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2"
@@ -236,6 +240,7 @@ function InteractiveForm({
                         id,
                         placeholder,
                         required: true,
+                        disabled: !enabled,
                         readOnly: pending,
                         "aria-invalid": Boolean(error),
                         "aria-describedby":
@@ -309,7 +314,8 @@ function InteractiveForm({
                     );
                 })}
                 <Button
-                    disabled={!enabled || pending}
+                    disabled={!enabled}
+                    aria-disabled={!enabled || pending}
                     type="submit"
                     aria-describedby="delivery-note"
                     className="bg-foreground text-background mt-2 h-12 w-full justify-between rounded-xl px-5 disabled:opacity-60 sm:col-span-2"
@@ -332,7 +338,7 @@ function InteractiveForm({
             <p
                 role="status"
                 aria-live="polite"
-                className={`relative mt-4 text-sm empty:hidden ${feedback?.ok ? "text-green-800 dark:text-green-300" : "text-red-700 dark:text-red-400"}`}
+                className={`relative mt-4 text-sm empty:mt-0 ${feedback?.ok ? "text-green-800 dark:text-green-300" : "text-red-700 dark:text-red-400"}`}
             >
                 {feedback?.text}
             </p>
