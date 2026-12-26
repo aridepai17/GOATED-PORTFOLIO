@@ -14,7 +14,6 @@ const pages = [
     "/side-quests",
     "/books",
     "/movies",
-    "/designs",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
