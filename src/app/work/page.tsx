@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
@@ -11,17 +10,16 @@ import { ExperienceDetails } from "@/components/home/Experience";
 import { Separator } from "@/components/ui/separator";
 import { experience } from "@/config/experience";
 import { siteConfig } from "@/config/meta";
+import { pageMetadata } from "@/lib/stats/seo";
 
 const description =
     "My research and engineering work, the tools I used and what I built.";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+    path: "/work",
     title: `Work Experience | ${siteConfig.name}`,
     description,
-    ...(siteConfig.url && {
-        alternates: { canonical: `${siteConfig.url}/work` },
-    }),
-};
+});
 
 export default function WorkPage() {
     const hasRoles = experience.length > 0;

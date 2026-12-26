@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 
 import { readdir } from "node:fs/promises";
@@ -11,13 +10,15 @@ import { SubHeading } from "@/components/common/SubHeading";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/meta";
 import { Movie, movies } from "@/lib/personal";
+import { pageMetadata } from "@/lib/stats/seo";
 
 const description = "Films and shows I keep recommending to friends.";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+    path: "/movies",
     title: `Movies | ${siteConfig.name}`,
     description,
-};
+});
 
 async function availableCovers() {
     const covers = new Map<string, `/movies/${string}`>();

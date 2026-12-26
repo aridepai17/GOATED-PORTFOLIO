@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-
 import { Download, ExternalLink } from "lucide-react";
 
 import { Container } from "@/components/common/Container";
@@ -8,18 +6,17 @@ import { Reveal } from "@/components/common/Reveal";
 import { SubHeading } from "@/components/common/SubHeading";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/meta";
+import { pageMetadata } from "@/lib/stats/seo";
 
 const pdf = "/resume.pdf";
 const action =
     "focus-visible:outline-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 motion-safe:transition-colors";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+    path: "/resume",
     title: `Resume | ${siteConfig.name}`,
     description: `Explore ${siteConfig.name}’s experience, projects and technical skills, or download the résumé as a PDF.`,
-    ...(siteConfig.url && {
-        alternates: { canonical: `${siteConfig.url}/resume` },
-    }),
-};
+});
 
 export default function ResumePage() {
     return (

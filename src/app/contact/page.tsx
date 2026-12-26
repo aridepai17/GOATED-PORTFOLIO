@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-
 import { ContactForm } from "@/components/common/ContactForm";
 import { Container } from "@/components/common/Container";
 import { Heading } from "@/components/common/Heading";
@@ -8,18 +6,17 @@ import { Separator } from "@/components/ui/separator";
 import { heroConfig } from "@/config/hero";
 import { siteConfig } from "@/config/meta";
 import { getContactSettings } from "@/lib/contact";
+import { pageMetadata } from "@/lib/stats/seo";
 
 export const dynamic = "force-dynamic";
 
 const description = "Have a role in mind or a project you’d like to discuss?";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+    path: "/contact",
     title: `Contact | ${siteConfig.name}`,
     description,
-    ...(siteConfig.url && {
-        alternates: { canonical: `${siteConfig.url}/contact` },
-    }),
-};
+});
 
 export default function ContactPage() {
     return (
