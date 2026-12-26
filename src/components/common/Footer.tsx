@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { AnalyticsPill } from "@/components/analytics/AnalyticsPill";
 import { Container } from "@/components/common/Container";
+import { DitherGlobe } from "@/components/common/DitherGlobe";
 import { FooterSocialLinks } from "@/components/home/SocialLiquidPreview";
 import { CurrentYear } from "@/config/CurrentYear";
 import { footerLinks } from "@/config/common";
@@ -75,8 +76,11 @@ export function Footer() {
                     <FooterSocialLinks />
                 </div>
             </Container>
-            <div className="relative flex min-h-40 justify-center px-5 pt-14 sm:min-h-52">
-                <AnalyticsPill className="relative z-10 self-start" />
+            <div className="relative mt-14">
+                <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-center px-4 sm:bottom-28 md:bottom-32">
+                    <AnalyticsPill />
+                </div>
+                <DitherGlobe />
             </div>
         </footer>
     );

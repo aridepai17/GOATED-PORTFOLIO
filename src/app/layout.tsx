@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             ].join(" ")}
             suppressHydrationWarning
         >
-            <body className="pb-[calc(7rem+env(safe-area-inset-bottom))] font-sans antialiased">
+            <body className="font-sans antialiased">
                 <AppProviders>
                     <Suspense fallback={null}>
                         <NavigationProgress />
