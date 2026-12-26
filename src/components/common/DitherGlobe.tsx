@@ -340,6 +340,7 @@ export function DitherGlobe() {
 
             if (disposed || !visible || document.hidden) return;
 
+            resize();
             positionSatellite(satElapsed, motion.matches);
 
             if (!land || !coast) {
@@ -378,14 +379,13 @@ export function DitherGlobe() {
                 rect.width >= 4 && rect.height >= 4
                     ? project(snap4(rect.width / 2), snap4(rect.height / 2))
                     : undefined;
-            sync();
         }
 
         const observer = new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
             sync();
         });
-        const size = new ResizeObserver(resize);
+        const size = new ResizeObserver(sync);
         observer.observe(node);
         size.observe(node);
         document.addEventListener("visibilitychange", sync);
